@@ -1,0 +1,40 @@
+{
+  "name": "mcpemails",
+  "version": "1.0.0",
+  "description": "连接你自己的邮箱：搜索、阅读、起草和发送邮件，支持 QQ邮箱、网易163邮箱、Outlook、Gmail、iCloud 和其他 IMAP 邮箱。Connect your real mailboxes: search, read, draft and send email from Outlook, Gmail, iCloud, QQ Mail, 163 and any IMAP mailbox.",
+  "keywords": ["email", "mailbox", "imap", "outlook", "gmail", "mcp", "邮箱", "邮件", "QQ邮箱", "163邮箱"],
+  "author": {
+    "name": "Albretsen AS",
+    "email": "support@mcpemails.com"
+  },
+  "homepage": "https://mcpemails.com",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "skills": "./kimi/skills/",
+  "mcpServers": {
+    "mcpemails": {
+      "url": "https://mcpemails.com/api/mcp"
+    }
+  },
+  "interface": {
+    "displayName": "MCPEmails",
+    "shortDescription": "Search, read, draft and send email from your own mailboxes",
+    "longDescription": "MCPEmails connects your own mailboxes to Kimi: Outlook and Microsoft 365, Gmail, iCloud, Yahoo, Fastmail, Zoho, QQ Mail, 163 and any IMAP mailbox, including email on your own domain. Kimi can work with several mailboxes in the same chat. You choose which mailboxes Kimi may use, and you can require your approval before anything is sent. The mail Kimi reads is fetched live from your provider and no copy is kept. You need an MCPEmails account; connecting one mailbox is free.",
+    "developerName": "Albretsen AS",
+    "websiteURL": "https://mcpemails.com",
+    "defaultLocale": "en-US",
+    "locales": "./kimi/locales/",
+    "mcpOverrides": {
+      "mcpemails": {
+        "displayName": "MCPEmails",
+        "description": "Your connected mailboxes. Sign in with your MCPEmails account; no API key is needed."
+      }
+    },
+    "skillOverrides": {
+      "mcpemails": {
+        "displayName": "Work with email",
+        "description": "How Kimi should search, draft and send with MCPEmails."
+      }
+    }
+  }
+}

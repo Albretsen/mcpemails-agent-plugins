@@ -1,0 +1,18 @@
+{
+  "name": "mcpemails",
+  "version": "1.0.0",
+  "displayName": {
+    "en": "MCPEmails",
+    "zh": "MCPEmails"
+  },
+  "description": {
+    "en": "Search, read, draft and send email from your own mailboxes: Outlook, Gmail, iCloud, QQ Mail, 163 and any IMAP mailbox.",
+    "zh": "搜索、阅读、起草和发送你自己邮箱里的邮件：支持 QQ邮箱、网易163邮箱、Outlook、Gmail、iCloud 和其他 IMAP 邮箱。"
+  },
+  "mcpServers": {
+    "mcpemails": {
+      "httpUrl": "https://mcpemails.com/api/mcp"
+    }
+  },
+  "skills": "skills"
+}

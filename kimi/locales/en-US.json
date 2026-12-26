@@ -1,0 +1,20 @@
+{
+  "displayName": "MCPEmails",
+  "shortDescription": "Search, read, draft and send email from your own mailboxes",
+  "longDescription": "MCPEmails connects your own mailboxes to Kimi: Outlook and Microsoft 365, Gmail, iCloud, Yahoo, Fastmail, Zoho, QQ Mail, 163 and any IMAP mailbox, including email on your own domain. Kimi can work with several mailboxes in the same chat. You choose which mailboxes Kimi may use, and you can require your approval before anything is sent. The mail Kimi reads is fetched live from your provider and no copy is kept. You need an MCPEmails account; connecting one mailbox is free.",
+  "developerName": "Albretsen AS",
+  "websiteURL": "https://mcpemails.com",
+  "mcpOverrides": {
+    "mcpemails": {
+      "displayName": "MCPEmails",
+      "description": "Your connected mailboxes. Sign in with your MCPEmails account; no API key is needed."
+    }
+  },
+  "skillOverrides": {
+    "mcpemails": {
+      "displayName": "Work with email",
+      "description": "How Kimi should search, draft and send with MCPEmails."
+    }
+  },
+  "description": "Connect your real mailboxes: search, read, draft and send email from Outlook, Gmail, iCloud, QQ Mail, 163 and any IMAP mailbox."
+}

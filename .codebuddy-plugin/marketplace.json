@@ -1,0 +1,32 @@
+{
+  "name": "mcpemails",
+  "description": "MCPEmails 官方插件源。The official MCPEmails marketplace for WorkBuddy and CodeBuddy.",
+  "owner": {
+    "name": "Albretsen AS",
+    "email": "support@mcpemails.com"
+  },
+  "plugins": [
+    {
+      "name": "mcpemails",
+      "source": "./codebuddy",
+      "description": "搜索、阅读、起草和发送你自己邮箱里的邮件：支持 QQ邮箱、网易163邮箱、Outlook、Gmail、iCloud 和其他 IMAP 邮箱。Search, read, draft and send email from your own mailboxes.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Albretsen AS",
+        "email": "support@mcpemails.com"
+      },
+      "homepage": "https://mcpemails.com",
+      "repository": "https://github.com/Albretsen/mcpemails-agent-plugins",
+      "license": "MIT",
+      "keywords": ["email", "imap", "outlook", "gmail", "邮箱", "邮件"],
+      "category": "productivity",
+      "strict": false,
+      "mcpServers": {
+        "mcpemails": {
+          "type": "http",
+          "url": "https://mcpemails.com/api/mcp"
+        }
+      }
+    }
+  ]
+}
