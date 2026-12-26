@@ -1,9 +1,12 @@
 {
   "displayName": "MCPEmails",
-  "shortDescription": "在 Kimi 中搜索、阅读、起草和发送你自己邮箱里的邮件",
+  "shortDescription": "搜索、阅读、起草和发送邮件",
   "longDescription": "MCPEmails 把你自己的邮箱连接到 Kimi：Outlook 和 Microsoft 365、Gmail、iCloud、Yahoo、Fastmail、Zoho、QQ邮箱、网易163邮箱，以及其他支持 IMAP 的邮箱，包括使用自有域名的邮箱。同一个对话可以同时处理多个邮箱。你可以选择允许 Kimi 使用哪些邮箱，也可以要求每次发送前先由你批准。邮件从你的邮箱服务商实时读取，MCPEmails 不保存副本。使用前需要注册 MCPEmails 账户，连接 1 个邮箱免费。",
   "developerName": "Albretsen AS",
-  "websiteURL": "https://mcpemails.com/zh",
+  "tryPrompts": [
+    "今天收到的邮件里，哪些需要回复？请起草回复，先不要发送",
+    "在我所有的邮箱里找出最近的发票"
+  ],
   "mcpOverrides": {
     "mcpemails": {
       "displayName": "MCPEmails",
@@ -15,6 +18,5 @@
       "displayName": "处理邮件",
       "description": "说明 Kimi 如何用 MCPEmails 搜索、起草和发送邮件。"
     }
-  },
-  "description": "连接你自己的邮箱：搜索、阅读、起草和发送邮件，支持 QQ邮箱、网易163邮箱、Outlook、Gmail、iCloud 和其他 IMAP 邮箱。"
+  }
 }

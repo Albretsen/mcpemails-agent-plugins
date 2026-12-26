@@ -33,14 +33,16 @@ MCPEmails 把你自己的邮箱连接到 AI 助手：支持 QQ邮箱、网易163
 **Kimi 网页版和 Kimi Work**
 
 1. 打开“插件”，选择“自定义插件”，会打开一个使用插件构建器的对话。
-2. 发送以下内容：
+2. 在输入框右下角的模型菜单里选 K3.2 Flash（选 Instant 的话，Kimi 能写出插件却发布不了），然后发送以下内容：
 
    ```text
-   请帮我创建插件，需求或来源是：https://github.com/Albretsen/mcpemails-agent-plugins（请使用仓库根目录的 kimi.plugin.json，忽略其他文件夹）。请登记到我的个人插件。
+   请帮我创建插件，需求或来源是：https://github.com/Albretsen/mcpemails-agent-plugins（请使用仓库根目录的 kimi.plugin.json 和它引用的文件）。请登记到我的个人插件。
    ```
 
-3. 打开“插件”，在“个人”或“自定义”中找到 MCPEmails 并安装。
-4. 点击“连接”，在浏览器中批准。
+3. 点击 Kimi 回复末尾卡片上的“安装”。这个插件也列在“插件”的最后一个页签里：网页版是“自定义”，Kimi Work 是“个人”。
+4. MCPEmails 的授权页面可能会自己打开，没有打开时点击“连接”。页面默认选中所有已连接的邮箱：选好 Kimi 可以使用的邮箱，在 2 分钟内批准。
+
+完整教程：[mcpemails.com/zh/docs/kimi](https://mcpemails.com/zh/docs/kimi)
 
 文件：[`kimi.plugin.json`](kimi.plugin.json)、[`kimi/`](kimi)。
 
@@ -68,6 +70,8 @@ MCPEmails 把你自己的邮箱连接到 AI 助手：支持 QQ邮箱、网易163
 {"mcpServers":{"mcpemails":{"type":"streamableHttp","url":"https://mcpemails.com/api/mcp"}}}
 ```
 
+完整教程：[mcpemails.com/zh/docs/workbuddy](https://mcpemails.com/zh/docs/workbuddy)
+
 文件：[`.codebuddy-plugin/marketplace.json`](.codebuddy-plugin/marketplace.json)。
 
 ## DeepSeek Harness
@@ -86,6 +90,8 @@ dsh plugin --profile desktop add dsh-mcpemails
 
 这个插件只用于 DeepSeek Harness。DeepSeek 的对话网页和手机 App 不能添加插件。
 
+完整教程：[mcpemails.com/zh/docs/deepseek](https://mcpemails.com/zh/docs/deepseek)
+
 文件：[`package.json`](package.json)、[`index.js`](index.js)、[`cordis.patch.yml`](cordis.patch.yml)。
 
 ## Qwen Code
@@ -101,6 +107,8 @@ qwen extensions install Albretsen/mcpemails-agent-plugins
 ```json
 {"mcpServers":{"mcpemails":{"type":"streamable-http","url":"https://mcpemails.com/api/mcp"}}}
 ```
+
+完整教程：[mcpemails.com/zh/docs/qwen-code](https://mcpemails.com/zh/docs/qwen-code)
 
 文件：[`qwen-extension.json`](qwen-extension.json)、[`skills/`](skills)。
 

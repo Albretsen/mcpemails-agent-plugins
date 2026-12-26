@@ -33,14 +33,16 @@ Approve the access in the browser, then check the connection with `/mcp`.
 **Kimi on the web and Kimi Work**
 
 1. Open Plugins and choose **Custom plugin**. A chat with Plugin Builder opens.
-2. Send this:
+2. In the model menu at the bottom right of the message box, pick **K3.2 Flash**. Instant writes the plugin but cannot publish it. Then send this:
 
    ```text
-   Help me create a plugin. The requirement or source is: https://github.com/Albretsen/mcpemails-agent-plugins (use the kimi.plugin.json at the root of the repository and ignore the other folders). Add it to my personal plugins.
+   Help me create a plugin. The requirement or source is: https://github.com/Albretsen/mcpemails-agent-plugins (use the kimi.plugin.json at the root of the repository and the files it points to). Add it to my personal plugins.
    ```
 
-3. Open Plugins, find MCPEmails under Personal or Custom and install it.
-4. Press **Connect** and approve the access in the browser.
+3. Press **Install** on the card at the end of Kimi's answer. The plugin is also listed in the last tab under Plugins: **Created by me** on the web, **Personal** in Kimi Work.
+4. The MCPEmails approval page may open by itself. If it does not, press **Connect**. All your connected inboxes are selected by default: choose the ones Kimi may use, then approve within two minutes.
+
+Full guide: [mcpemails.com/docs/kimi](https://mcpemails.com/docs/kimi)
 
 Files: [`kimi.plugin.json`](kimi.plugin.json), [`kimi/`](kimi).
 
@@ -68,6 +70,8 @@ Press **Connect** when WorkBuddy asks for sign-in, then start a new chat. If the
 {"mcpServers":{"mcpemails":{"type":"streamableHttp","url":"https://mcpemails.com/api/mcp"}}}
 ```
 
+Full guide: [mcpemails.com/docs/workbuddy](https://mcpemails.com/docs/workbuddy)
+
 File: [`.codebuddy-plugin/marketplace.json`](.codebuddy-plugin/marketplace.json).
 
 ## DeepSeek Harness
@@ -86,6 +90,8 @@ Use `--profile web` for the local web version. If you added an MCP server named 
 
 This is for DeepSeek Harness. The DeepSeek chat website and phone app do not take plugins.
 
+Full guide: [mcpemails.com/docs/deepseek](https://mcpemails.com/docs/deepseek)
+
 Files: [`package.json`](package.json), [`index.js`](index.js), [`cordis.patch.yml`](cordis.patch.yml).
 
 ## Qwen Code
@@ -101,6 +107,8 @@ Start `qwen`, run `/mcp`, choose `mcpemails`, then **Authenticate**, and approve
 ```json
 {"mcpServers":{"mcpemails":{"type":"streamable-http","url":"https://mcpemails.com/api/mcp"}}}
 ```
+
+Full guide: [mcpemails.com/docs/qwen-code](https://mcpemails.com/docs/qwen-code)
 
 Files: [`qwen-extension.json`](qwen-extension.json), [`skills/`](skills).
 
