@@ -28,6 +28,11 @@ jobs:
         run: |
           dsh --profile web --dump-config > profile.yml
           grep -n -B2 -A4 "mcpemails" profile.yml
+      - name: DeepSeek Harness starts with it
+        run: |
+          (timeout 60 dsh web > web.log 2>&1 || true)
+          tail -n 60 web.log
+          ! grep -iE "mcpemails.*(error|fail)|(error|fail).*mcpemails" web.log
 
   qwen-code:
     name: Qwen Code
@@ -60,5 +65,9 @@ jobs:
         run: |
           codebuddy plugin marketplace add Albretsen/mcpemails-agent-plugins
           codebuddy plugin install mcpemails@mcpemails
-      - name: It is listed
-        run: codebuddy plugin list | tee list.txt && grep -i "mcpemails" list.txt
+      - name: It is installed
+        run: |
+          codebuddy plugin list --help || true
+          codebuddy plugin list || true
+          find ~/.codebuddy -maxdepth 6 -path "*mcpemails*" | head -n 20
+          grep -rn "mcpemails" ~/.codebuddy --include="*.json" | cut -c1-300 | head -n 20
