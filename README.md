@@ -115,3 +115,5 @@ Files: [`qwen-extension.json`](qwen-extension.json), [`skills/`](skills).
 Made by Albretsen AS, the company behind MCPEmails. The MCPEmails source code is at [Albretsen/MCPEmails](https://github.com/Albretsen/MCPEmails). This repository is not affiliated with Moonshot AI, Tencent, DeepSeek or Alibaba.
 
 Questions: [support@mcpemails.com](mailto:support@mcpemails.com). Licence: [MIT](LICENSE).
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

@@ -115,3 +115,5 @@ qwen extensions install Albretsen/mcpemails-agent-plugins
 这个仓库由开发 MCPEmails 的公司 Albretsen AS 维护。MCPEmails 的源代码在 [Albretsen/MCPEmails](https://github.com/Albretsen/MCPEmails)。本仓库与月之暗面、腾讯、深度求索和阿里巴巴没有关联。
 
 问题反馈：[support@mcpemails.com](mailto:support@mcpemails.com)。许可证：[MIT](LICENSE)。
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
