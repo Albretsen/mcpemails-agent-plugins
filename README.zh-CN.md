@@ -15,7 +15,7 @@ MCPEmails 把你自己的邮箱连接到 AI 助手：支持 QQ邮箱、网易163
 | [Kimi Code](#kimi) | `/plugins install https://github.com/Albretsen/mcpemails-agent-plugins` |
 | [Kimi 网页版、Kimi Work](#kimi) | 把一段提示词发给插件构建器 |
 | [CodeBuddy Code](#workbuddy-和-codebuddy) | `/plugin marketplace add Albretsen/mcpemails-agent-plugins` |
-| [DeepSeek Harness](#deepseek-harness) | 手动添加服务器地址 |
+| [DeepSeek Harness](#deepseek-harness) | `dsh plugin --profile desktop add dsh-mcpemails` |
 | [Qwen Code](#qwen-code) | `qwen extensions install Albretsen/mcpemails-agent-plugins` |
 
 ## Kimi
@@ -72,14 +72,21 @@ MCPEmails 把你自己的邮箱连接到 AI 助手：支持 QQ邮箱、网易163
 
 ## DeepSeek Harness
 
-不需要安装，手动添加服务器即可。
+需要 DeepSeek Harness 0.2.3-alpha.1 或更高版本。
 
-1. 打开“插件”，在“实验性插件”下开启“连接器”。
-2. 点击“连接器”标题旁的 +，选择“添加 MCP 服务器”。名称填 `mcpemails`，连接方式选“URL”，填入 `https://mcpemails.com/api/mcp`。
-3. 认证选“OAuth”，点击“保存”。
-4. 在这个服务器的页面点击“连接”，然后在同一台电脑的浏览器中批准。
+在应用中：打开“插件”，点击“添加插件”，输入 `dsh-mcpemails` 并安装。开启插件后，在插件页面点击“连接 MCPEmails”，然后在同一台电脑的浏览器中批准。
 
-这里说的是 DeepSeek Harness。DeepSeek 的对话网页和手机 App 没有连接器。
+也可以先关闭应用，再在终端中运行：
+
+```sh
+dsh plugin --profile desktop add dsh-mcpemails
+```
+
+本地网页版请使用 `--profile web`。如果你之前手动添加过名为 `mcpemails` 的 MCP 服务器，请先删除它，因为两个服务器不能同名。
+
+这个插件只用于 DeepSeek Harness。DeepSeek 的对话网页和手机 App 不能添加插件。
+
+文件：[`package.json`](package.json)、[`index.js`](index.js)、[`cordis.patch.yml`](cordis.patch.yml)。
 
 ## Qwen Code
 

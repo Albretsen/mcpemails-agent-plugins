@@ -1,0 +1,54 @@
+{
+  "name": "dsh-mcpemails",
+  "version": "1.0.0",
+  "description": "MCPEmails plugin for DeepSeek Harness: search, read, draft and send email from your own mailboxes, signed in with OAuth.",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "mcp",
+    "email",
+    "imap",
+    "outlook",
+    "gmail"
+  ],
+  "homepage": "https://mcpemails.com",
+  "bugs": {
+    "url": "https://github.com/Albretsen/mcpemails-agent-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Albretsen/mcpemails-agent-plugins.git"
+  },
+  "license": "MIT",
+  "author": "Albretsen AS <support@mcpemails.com> (https://mcpemails.com)",
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "docs/*.md",
+    "README.zh-CN.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.3-alpha.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

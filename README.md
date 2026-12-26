@@ -15,7 +15,7 @@ Every package here only points at one address, `https://mcpemails.com/api/mcp`. 
 | [Kimi Code](#kimi) | `/plugins install https://github.com/Albretsen/mcpemails-agent-plugins` |
 | [Kimi on the web, Kimi Work](#kimi) | Paste a prompt into Plugin Builder |
 | [CodeBuddy Code](#workbuddy-and-codebuddy) | `/plugin marketplace add Albretsen/mcpemails-agent-plugins` |
-| [DeepSeek Harness](#deepseek-harness) | Add the server address by hand |
+| [DeepSeek Harness](#deepseek-harness) | `dsh plugin --profile desktop add dsh-mcpemails` |
 | [Qwen Code](#qwen-code) | `qwen extensions install Albretsen/mcpemails-agent-plugins` |
 
 ## Kimi
@@ -72,14 +72,21 @@ File: [`.codebuddy-plugin/marketplace.json`](.codebuddy-plugin/marketplace.json)
 
 ## DeepSeek Harness
 
-Nothing to install: add the server by hand.
+Needs DeepSeek Harness 0.2.3-alpha.1 or later.
 
-1. Open **Plugins** and switch on **Connectors** under **Experimental plugins**.
-2. On the **Connectors** heading press **+** and choose **Add MCP server**. **Name**: `mcpemails`. **Connection**: **URL**, then `https://mcpemails.com/api/mcp`.
-3. Set **Authentication** to **OAuth** and press **Save**.
-4. On the server's page press **Connect** and approve the access in the browser on the same computer.
+In the app: open **Plugins**, press **Add plugin**, enter `dsh-mcpemails` and install it. Turn it on, then press **Connect MCPEmails** on its page and approve the access in the browser on the same computer.
 
-This is for DeepSeek Harness. The DeepSeek chat website and phone app have no connectors.
+From a terminal, with the app closed:
+
+```sh
+dsh plugin --profile desktop add dsh-mcpemails
+```
+
+Use `--profile web` for the local web version. If you added an MCP server named `mcpemails` by hand earlier, remove it first: two servers cannot share the name.
+
+This is for DeepSeek Harness. The DeepSeek chat website and phone app do not take plugins.
+
+Files: [`package.json`](package.json), [`index.js`](index.js), [`cordis.patch.yml`](cordis.patch.yml).
 
 ## Qwen Code
 
