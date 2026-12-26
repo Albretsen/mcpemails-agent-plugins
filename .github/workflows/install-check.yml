@@ -65,9 +65,11 @@ jobs:
         run: |
           codebuddy plugin marketplace add Albretsen/mcpemails-agent-plugins
           codebuddy plugin install mcpemails@mcpemails
-      - name: It is installed
+      - name: What CodeBuddy stored
         run: |
-          codebuddy plugin list --help || true
-          codebuddy plugin list || true
-          find ~/.codebuddy -maxdepth 6 -path "*mcpemails*" | head -n 20
-          grep -rn "mcpemails" ~/.codebuddy --include="*.json" | cut -c1-300 | head -n 20
+          codebuddy plugin list --json || true
+          find ~/.codebuddy -maxdepth 4 -not -path "*/marketplaces/*" -not -path "*/node_modules/*" | head -n 60
+          for f in ~/.codebuddy/*.json ~/.codebuddy/plugins/*.json .codebuddy/*.json; do [ -f "$f" ] && echo "== $f" && head -c 1500 "$f" && echo; done
+          codebuddy plugin install --help || true
+          codebuddy plugin validate --help || true
+          codebuddy plugin validate ~/.codebuddy/plugins/marketplaces/mcpemails || true
