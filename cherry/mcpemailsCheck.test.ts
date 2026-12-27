@@ -190,7 +190,40 @@ for (const language of languages) {
     const asks = Object.entries(toolSettings).filter(([, setting]) => setting.autoApprove === false)
     report(`stored entry ${tag}`, { ...entry, toolsThatAskFirst: asks.map(([name]) => name).sort() })
     expect(entry.isActive).toBe(false)
-    expect(asks).toHaveLength(31)
+    expect(asks.map(([name]) => name).sort()).toEqual([
+      'automation',
+      'calendar_cancel',
+      'calendar_confirm',
+      'calendar_create',
+      'calendar_reschedule',
+      'calendar_rsvp',
+      'calendar_update',
+      'card_automation',
+      'contact_confirm',
+      'contact_create',
+      'contact_delete',
+      'contact_update',
+      'draft',
+      'draft_editor_hide',
+      'draft_editor_save',
+      'email_compose',
+      'email_delete',
+      'email_organize',
+      'email_save_to_cloud',
+      'email_search_and_move',
+      'folder',
+      'inbox_memory_update',
+      'inbox_review_discard',
+      'inbox_review_finish',
+      'inbox_review_start',
+      'inbox_shortcut_remove',
+      'inbox_shortcut_save',
+      'inbox_shortcut_use',
+      'reminder',
+      'schedule',
+      'signature_set',
+      'subscriptions_cleanup',
+    ])
     await expect(page.getByText(language.added)).toBeHidden({ timeout: 20_000 })
 
     await configure.click()
