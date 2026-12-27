@@ -80,27 +80,39 @@ async function openBuiltinList(app: ElectronApplication, page: Page, language: L
     main?.unmaximize()
     main?.setContentSize(1280, 800)
   })
-  await page.reload()
-  await expect.poll(() => page.evaluate(() => `${window.innerWidth}x${window.innerHeight}`)).toBe('1280x800')
-  await dismissOnboarding(page)
-  await page
-    .locator('#app-sidebar')
-    .getByRole('button', { name: language.extensions, exact: true })
-    .and(page.locator('button'))
-    .first()
-    .click()
   const marketplace = page.getByTestId('marketplace-page').filter({ visible: true })
-  await marketplace.getByTestId('marketplace-type-mcp').click()
-  await expect(marketplace.getByRole('heading', { name: language.heading, exact: true })).toBeVisible()
   const cards = marketplace.getByTestId('marketplace-card')
   const card = (name: string) => cards.filter({ has: page.getByText(name, { exact: true }) })
-  // Two entries load their logo from the web; give it a moment so that both sides look the same.
-  for (const name of ['@cherry/flomo', '@cherry/nowledge-mem']) {
-    await card(name)
+  const hasLogo = (name: string) =>
+    card(name)
       .locator('img')
+      .evaluateAll((images) => images.some((image) => (image as HTMLImageElement).naturalWidth > 0))
+
+  // Two entries load their logo from whichever of four web services answers first. That fails now and
+  // then, on their main too. Try again, so that before and after differ only by our entry.
+  for (let attempt = 1; ; attempt++) {
+    await page.reload()
+    await expect.poll(() => page.evaluate(() => `${window.innerWidth}x${window.innerHeight}`)).toBe('1280x800')
+    await dismissOnboarding(page)
+    await page
+      .locator('#app-sidebar')
+      .getByRole('button', { name: language.extensions, exact: true })
+      .and(page.locator('button'))
       .first()
-      .waitFor({ state: 'visible', timeout: 15_000 })
-      .catch(() => console.log(`no logo loaded for ${name}`))
+      .click()
+    await marketplace.getByTestId('marketplace-type-mcp').click()
+    await expect(marketplace.getByRole('heading', { name: language.heading, exact: true })).toBeVisible()
+    await page.waitForTimeout(5000)
+    const missing: string[] = []
+    for (const name of ['@cherry/flomo', '@cherry/nowledge-mem']) if (!(await hasLogo(name))) missing.push(name)
+    if (missing.length === 0) break
+    console.log(`${language.tag}, attempt ${attempt}: no logo loaded for ${missing.join(', ')}`)
+    if (attempt === 5) break
+    await page.evaluate(() => {
+      for (const key of Object.keys(localStorage)) {
+        if (/^(failed_favicon_|favicon_src_)/.test(key)) localStorage.removeItem(key)
+      }
+    })
   }
   return { cards, ours: card(NAME) }
 }
