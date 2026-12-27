@@ -46,6 +46,14 @@ jobs:
         if: matrix.side == 'after'
         run: bash "$RUNNER_TEMP/cherry/apply.sh"
 
+      - name: System packages
+        run: |
+          sudo apt-get update -qq
+          # The first line is the list of their own Linux build (nightly-build.yml), the second is for the pictures.
+          sudo apt-get install -y -qq \
+            rpm libglib2.0-dev libgdk-pixbuf-2.0-dev libevdev-dev libxtst-dev libx11-dev libxfixes-dev libwayland-dev \
+            xvfb fonts-noto-cjk fonts-noto-color-emoji > "$RUNNER_TEMP/apt.log"
+
       # Node, pnpm and the install exactly as their own CI does it.
       - uses: ./.github/actions/setup-validation
         with:
@@ -67,6 +75,8 @@ jobs:
         run: pnpm download:binaries
       - name: Build
         if: steps.build.outputs.cache-hit != 'true'
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: |
           pnpm run build:utility-process
           pnpm exec dotenv -v CHERRY_EDITION=global -- electron-vite build
@@ -81,10 +91,8 @@ jobs:
       - name: Rebuild the native module for Electron
         run: pnpm rebuild:electron
 
-      - name: Screen, fonts and a stand-in for the browser
+      - name: Sandbox, and a stand-in for the browser
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb fonts-noto-cjk fonts-noto-color-emoji
           # Electron's sandbox needs user namespaces.
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
