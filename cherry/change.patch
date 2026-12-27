@@ -1,4 +1,4 @@
-From 5ae041a1c2e4e94b0e60e3b6bb723c1105027da9 Mon Sep 17 00:00:00 2001
+From be76fb7c992292fad51c5d9042348a79e82737ff Mon Sep 17 00:00:00 2001
 From: Asgeir Albretsen <27891362+Albretsen@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 01:03:26 +0100
 Subject: [PATCH] feat(mcp): add MCPEmails hosted integration
@@ -429,3 +429,6 @@ index bce42a9..ac407ea 100644
      name !== BuiltinMcpServerNames.kling &&
      name !== BuiltinMcpServerNames.klingCn
    )
+-- 
+2.46.0
+
