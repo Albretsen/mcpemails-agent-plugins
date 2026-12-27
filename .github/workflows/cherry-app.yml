@@ -1,0 +1,125 @@
+name: Cherry Studio app, before and after
+
+# Throwaway branch. Builds Cherry Studio from its public source twice, as it is ("before") and with the
+# one commit in cherry/change.patch ("after"), starts it and takes pictures of the built-in MCP list.
+on:
+  push:
+    branches: [cherry-check]
+    paths:
+      - cherry/**
+      - .github/workflows/cherry-app.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cherry-app
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  app:
+    name: App (${{ matrix.side }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set the check files aside
+        run: |
+          mv cherry "$RUNNER_TEMP/cherry"
+          echo "BASE_SHA=$(cat "$RUNNER_TEMP/cherry/base")" >> "$GITHUB_ENV"
+      - name: Check out Cherry Studio
+        uses: actions/checkout@v7
+        with:
+          repository: CherryHQ/cherry-studio
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - name: Apply the change
+        if: matrix.side == 'after'
+        run: bash "$RUNNER_TEMP/cherry/apply.sh"
+
+      # Node, pnpm and the install exactly as their own CI does it.
+      - uses: ./.github/actions/setup-validation
+        with:
+          save-cache: ${{ matrix.side == 'before' }}
+
+      - name: Name the build
+        run: echo "BUILD_KEY=cherry-app-$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+      - name: Reuse the build of an earlier run
+        id: build
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            out
+            resources/binaries
+          key: ${{ env.BUILD_KEY }}
+      # The commands of their e2e-regression-test.yml.
+      - name: Download binaries
+        if: steps.build.outputs.cache-hit != 'true'
+        run: pnpm download:binaries
+      - name: Build
+        if: steps.build.outputs.cache-hit != 'true'
+        run: |
+          pnpm run build:utility-process
+          pnpm exec dotenv -v CHERRY_EDITION=global -- electron-vite build
+      - name: Keep the build
+        if: steps.build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            out
+            resources/binaries
+          key: ${{ env.BUILD_KEY }}
+      - name: Rebuild the native module for Electron
+        run: pnpm rebuild:electron
+
+      - name: Screen, fonts and a stand-in for the browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb fonts-noto-cjk fonts-noto-color-emoji
+          # Electron's sandbox needs user namespaces.
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          # The app hands sign-in links to xdg-open: write them down instead of opening them.
+          sudo install -m 755 "$RUNNER_TEMP/cherry/xdg-open" /usr/local/bin/xdg-open
+          if [ -e /usr/bin/xdg-open ]; then sudo install -m 755 "$RUNNER_TEMP/cherry/xdg-open" /usr/bin/xdg-open; fi
+
+      - name: Start the app and take the pictures
+        env:
+          CHECK_SIDE: ${{ matrix.side }}
+          CHECK_SHOTS: ${{ runner.temp }}/shots
+        run: |
+          set -o pipefail
+          cp "$RUNNER_TEMP/cherry/mcpemailsCheck.test.ts" tests/e2e/smoke/
+          export E2E_RIPGREP_BIN="$PWD/resources/binaries/linux-x64/rg"
+          xvfb-run -a --server-args="-screen 0 1600x1000x24" \
+            pnpm playwright test mcpemailsCheck --retries=0 --reporter=list 2>&1 | tee "$RUNNER_TEMP/playwright.log"
+      - name: Pictures and notes
+        if: "!cancelled()"
+        uses: actions/upload-artifact@v7
+        with:
+          name: shots-${{ matrix.side }}
+          path: |
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/playwright.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ matrix.side }}
+          path: |
+            test-results/**/*.png
+            test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7

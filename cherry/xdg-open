@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stands in for the system browser: note which link the app wanted to open, open nothing.
+printf '%s\n' "$*" >> /tmp/cherry-opened-links.txt

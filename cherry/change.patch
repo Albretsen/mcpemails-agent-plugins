@@ -1,0 +1,431 @@
+From 5ae041a1c2e4e94b0e60e3b6bb723c1105027da9 Mon Sep 17 00:00:00 2001
+From: Asgeir Albretsen <27891362+Albretsen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:03:26 +0100
+Subject: [PATCH] feat(mcp): add MCPEmails hosted integration
+
+Add MCPEmails as a built-in hosted MCP server: Streamable HTTP at https://mcpemails.com/api/mcp with the existing OAuth sign-in, inactive until the user enables it. Tools that send mail or change the mailbox, calendar or contacts ask for approval by default. The description is added to every renderer locale.
+
+Signed-off-by: Asgeir Albretsen <27891362+Albretsen@users.noreply.github.com>
+---
+ src/renderer/i18n/label.ts                    |  1 +
+ src/renderer/i18n/locales/cs-cz.json          |  1 +
+ src/renderer/i18n/locales/de-de.json          |  1 +
+ src/renderer/i18n/locales/el-gr.json          |  1 +
+ src/renderer/i18n/locales/en-us.json          |  1 +
+ src/renderer/i18n/locales/es-es.json          |  1 +
+ src/renderer/i18n/locales/fr-fr.json          |  1 +
+ src/renderer/i18n/locales/it-it.json          |  1 +
+ src/renderer/i18n/locales/ja-jp.json          |  1 +
+ src/renderer/i18n/locales/ko-kr.json          |  1 +
+ src/renderer/i18n/locales/pl-pl.json          |  1 +
+ src/renderer/i18n/locales/pt-pt.json          |  1 +
+ src/renderer/i18n/locales/ro-ro.json          |  1 +
+ src/renderer/i18n/locales/ru-ru.json          |  1 +
+ src/renderer/i18n/locales/th-th.json          |  1 +
+ src/renderer/i18n/locales/tr-tr.json          |  1 +
+ src/renderer/i18n/locales/vi-vn.json          |  1 +
+ src/renderer/i18n/locales/zh-cn.json          |  1 +
+ src/renderer/i18n/locales/zh-tw.json          |  1 +
+ .../utils/__tests__/mcpTransfer.test.ts       |  4 +-
+ .../data/presets/__tests__/mcpServers.test.ts | 50 +++++++++++++++++++
+ src/shared/data/presets/mcpServers.ts         | 48 ++++++++++++++++++
+ src/shared/utils/mcp.ts                       |  2 +
+ 23 files changed, 121 insertions(+), 2 deletions(-)
+
+diff --git a/src/renderer/i18n/label.ts b/src/renderer/i18n/label.ts
+index 3ff9fb7..7c61973 100644
+--- a/src/renderer/i18n/label.ts
++++ b/src/renderer/i18n/label.ts
+@@ -361,6 +361,7 @@ const builtInMcpDescriptionKeyMap: Record<BuiltinMcpServerName, string> = {
+   [BuiltinMcpServerNames.flomo]: 'settings.mcp.builtinServersDescriptions.flomo',
+   [BuiltinMcpServerNames.qveris]: 'settings.mcp.builtinServersDescriptions.qveris',
+   [BuiltinMcpServerNames.empiriolabs]: 'settings.mcp.builtinServersDescriptions.empiriolabs',
++  [BuiltinMcpServerNames.mcpemails]: 'settings.mcp.builtinServersDescriptions.mcpemails',
+   [BuiltinMcpServerNames.kling]: 'settings.mcp.builtinServersDescriptions.kling',
+   [BuiltinMcpServerNames.klingCn]: 'settings.mcp.builtinServersDescriptions.kling_cn',
+   [BuiltinMcpServerNames.mcpAutoInstall]: 'settings.mcp.builtinServersDescriptions.mcp_auto_install',
+diff --git a/src/renderer/i18n/locales/cs-cz.json b/src/renderer/i18n/locales/cs-cz.json
+index 56f8434..c399444 100644
+--- a/src/renderer/i18n/locales/cs-cz.json
++++ b/src/renderer/i18n/locales/cs-cz.json
+@@ -6391,6 +6391,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Přihlaste se k účtu Kling AI pro globální trh a vytvářejte obrázky a videa. Generování spotřebovává kredity.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Přihlaste se k účtu Kling AI pro pevninskou Čínu a vytvářejte obrázky a videa. Generování spotřebovává kredity.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Automatická instalace služby MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Připojte se k MCPEmails a vyhledávejte, čtěte, třiďte, připravujte a odesílejte e-maily z vlastních schránek Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 a dalších schránek IMAP. Vyžaduje autorizaci účtu MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Základní implementace trvalé paměti založená na lokálním znalostním grafu. Umožňuje modelu pamatovat si informace o uživateli napříč různými konverzacemi. Vyžaduje nastavení proměnné prostředí MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Bez popisu",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Vyžaduje spuštěnou lokální aplikaci Nowledge Mem. Uchovává konverzace s AI, nástroje, poznámky, agenty a soubory v soukromé paměti na vašem počítači. Stáhněte z https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/de-de.json b/src/renderer/i18n/locales/de-de.json
+index 4b5df9c..319ff1e 100644
+--- a/src/renderer/i18n/locales/de-de.json
++++ b/src/renderer/i18n/locales/de-de.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Melden Sie sich mit einem globalen Konto bei Kling AI an, um Bilder und Videos zu erstellen. Die Erstellung verbraucht Credits.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Melden Sie sich mit einem Kling-AI-Konto für Festlandchina an, um Bilder und Videos zu erstellen. Die Erstellung verbraucht Credits.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "MCP-Service automatisch installieren (Beta-Version)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Verbinden Sie MCPEmails, um E-Mails in Ihren eigenen Postfächern bei Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 und anderen IMAP-Anbietern zu durchsuchen, zu lesen, zu ordnen, zu entwerfen und zu senden. Erfordert die Autorisierung Ihres MCPEmails-Kontos.",
+   "settings.mcp.builtinServersDescriptions.memory": "MCP-Server mit persistenter Erinnerungsbasis auf lokalem Wissensgraphen, der Informationen über verschiedene Dialoge hinweg speichert. MEMORY_FILE_PATH-Umgebungsvariable muss konfiguriert werden",
+   "settings.mcp.builtinServersDescriptions.no": "Keine Beschreibung",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Erfordert lokal laufende Nowledge Mem App. Speichert KI-Chats, Tools, Notizen, Agenten und Dateien in einem privaten Speicher auf Ihrem Computer. Download unter https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/el-gr.json b/src/renderer/i18n/locales/el-gr.json
+index 4ab2620..bef9add 100644
+--- a/src/renderer/i18n/locales/el-gr.json
++++ b/src/renderer/i18n/locales/el-gr.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Συνδεθείτε με τον λογαριασμό σας στο Kling AI (διεθνής έκδοση) για να δημιουργήσετε εικόνες και βίντεο. Η δημιουργία καταναλώνει μονάδες.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Συνδεθείτε με τον λογαριασμό σας στο Kling AI (έκδοση για την ηπειρωτική Κίνα) για να δημιουργήσετε εικόνες και βίντεο. Η δημιουργία καταναλώνει μονάδες.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Αυτόματη εγκατάσταση υπηρεσίας MCP (προβολή)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Συνδέσου με το MCPEmails για να αναζητάς, να διαβάζεις, να οργανώνεις, να συντάσσεις και να στέλνεις email από τους δικούς σου λογαριασμούς Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 και άλλα γραμματοκιβώτια IMAP. Απαιτείται έγκριση λογαριασμού MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Βασική υλοποίηση μόνιμης μνήμης με βάση τοπικό γράφημα γνώσης. Αυτό επιτρέπει στο μοντέλο να θυμάται πληροφορίες σχετικές με τον χρήστη ανάμεσα σε διαφορετικές συνομιλίες. Απαιτείται η ρύθμιση της μεταβλητής περιβάλλοντος MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Χωρίς περιγραφή",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Απαιτεί την εφαρμογή Nowledge Mem να εκτελείται τοπικά. Διατηρεί συνομιλίες με AI, εργαλεία, σημειώσεις, πράκτορες και αρχεία σε ιδιωτική μνήμη στον υπολογιστή σας. Κάντε λήψη από https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/en-us.json b/src/renderer/i18n/locales/en-us.json
+index e30ce2b..322c5b0 100644
+--- a/src/renderer/i18n/locales/en-us.json
++++ b/src/renderer/i18n/locales/en-us.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Sign in with a global Kling AI account to generate images and videos. Generation uses credits.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Sign in with a mainland China Kling AI account to generate images and videos. Generation uses credits.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Automatically install MCP service (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Connect to MCPEmails to search, read, organize, draft, and send email from your own Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163, and other IMAP mailboxes. Requires MCPEmails account authorization.",
+   "settings.mcp.builtinServersDescriptions.memory": "Persistent memory implementation based on a local knowledge graph. This enables the model to remember user-related information across different conversations. Requires configuring the MEMORY_FILE_PATH environment variable.",
+   "settings.mcp.builtinServersDescriptions.no": "No description",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requires Nowledge Mem app running locally. Keeps AI chats, tools, notes, agents, and files in private memory on your computer. Download from https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/es-es.json b/src/renderer/i18n/locales/es-es.json
+index 3f60e26..1790463 100644
+--- a/src/renderer/i18n/locales/es-es.json
++++ b/src/renderer/i18n/locales/es-es.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Inicia sesión con una cuenta global de Kling AI para generar imágenes y vídeos. La generación consume créditos.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Inicia sesión con una cuenta de China continental de Kling AI para generar imágenes y vídeos. La generación consume créditos.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Instalación automática del servicio MCP (versión beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Conéctate a MCPEmails para buscar, leer, organizar, redactar y enviar correo desde tus propios buzones de Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 y otros buzones IMAP. Requiere autorización de cuenta de MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implementación básica de memoria persistente basada en un grafo de conocimiento local. Esto permite que el modelo recuerde información relevante del usuario entre diferentes conversaciones. Es necesario configurar la variable de entorno MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "sin descripción",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requiere que la aplicación Nowledge Mem se ejecute localmente. Mantiene chats de IA, herramientas, notas, agentes y archivos en una memoria privada en tu ordenador. Descárgala desde https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/fr-fr.json b/src/renderer/i18n/locales/fr-fr.json
+index a7c6357..f94c0b0 100644
+--- a/src/renderer/i18n/locales/fr-fr.json
++++ b/src/renderer/i18n/locales/fr-fr.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Connectez-vous à votre compte Kling AI international pour générer des images et des vidéos. La génération consomme des crédits.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Connectez-vous à votre compte Kling AI pour la Chine continentale pour générer des images et des vidéos. La génération consomme des crédits.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Installation automatique du service MCP (version bêta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Connectez-vous à MCPEmails pour rechercher, lire, organiser, rédiger et envoyer des e-mails depuis vos propres boîtes Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 et autres boîtes IMAP. Nécessite l'autorisation du compte MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implémentation de base de mémoire persistante basée sur un graphe de connaissances local. Cela permet au modèle de se souvenir des informations relatives à l'utilisateur entre différentes conversations. Nécessite la configuration de la variable d'environnement MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "sans description",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nécessite l’application Nowledge Mem exécutée localement. Conserve les discussions IA, outils, notes, agents et fichiers dans une mémoire privée sur votre ordinateur. Téléchargez depuis https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/it-it.json b/src/renderer/i18n/locales/it-it.json
+index 94155c4..a2d2cf8 100644
+--- a/src/renderer/i18n/locales/it-it.json
++++ b/src/renderer/i18n/locales/it-it.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Accedi con un account Kling AI globale per generare immagini e video. La generazione consuma crediti.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Accedi con un account Kling AI per la Cina continentale per generare immagini e video. La generazione consuma crediti.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Installa automaticamente il servizio MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Connettiti a MCPEmails per cercare, leggere, organizzare, scrivere e inviare email dalle tue caselle Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 e da altre caselle IMAP. Richiede l'autorizzazione dell'account MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implementazione della memoria persistente basata su un grafo di conoscenza locale. Consente al modello di ricordare informazioni sull'utente tra conversazioni diverse. Richiede la configurazione della variabile d'ambiente MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Nessuna descrizione",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Richiede l'app Nowledge Mem in esecuzione locale. Conserva chat IA, strumenti, note, agenti e file in una memoria privata sul tuo computer. Scarica da https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/ja-jp.json b/src/renderer/i18n/locales/ja-jp.json
+index 8fca18a..d50c878 100644
+--- a/src/renderer/i18n/locales/ja-jp.json
++++ b/src/renderer/i18n/locales/ja-jp.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Kling AI のグローバル版アカウントでログインし、画像や動画を生成します。生成にはクレジットを消費します。",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Kling AI の中国本土版アカウントでログインし、画像や動画を生成します。生成にはクレジットを消費します。",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "MCPサービスの自動インストール（ベータ版）",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "MCPEmails に接続して、Outlook、Gmail、iCloud、Yahoo、QQ メール、163、その他の IMAP メールボックスで、自分のメールの検索、閲覧、整理、下書き作成、送信ができます。MCPEmails アカウントの認可が必要です。",
+   "settings.mcp.builtinServersDescriptions.memory": "ローカルのナレッジグラフに基づく永続的なメモリの基本的な実装です。これにより、モデルは異なる会話間でユーザーの関連情報を記憶できるようになります。MEMORY_FILE_PATH 環境変数の設定が必要です。",
+   "settings.mcp.builtinServersDescriptions.no": "説明なし",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem アプリをローカルで実行する必要があります。AI チャット、ツール、ノート、エージェント、ファイルをコンピューター上のプライベートメモリに保存します。https://mem.nowledge.co/ からダウンロードしてください",
+diff --git a/src/renderer/i18n/locales/ko-kr.json b/src/renderer/i18n/locales/ko-kr.json
+index 513433b..2a27682 100644
+--- a/src/renderer/i18n/locales/ko-kr.json
++++ b/src/renderer/i18n/locales/ko-kr.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Kling AI 글로벌 계정으로 로그인하여 이미지와 동영상을 생성하세요. 생성 시 크레딧이 차감됩니다.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Kling AI 중국 본토 계정으로 로그인하여 이미지와 동영상을 생성하세요. 생성 시 크레딧이 차감됩니다.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "MCP 서비스 자동 설치(베타)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "MCPEmails에 연결하여 Outlook, Gmail, iCloud, Yahoo, QQ 메일, 163 및 기타 IMAP 사서함에서 내 이메일을 검색하고 읽고 정리하며, 초안을 작성하고 보내세요. MCPEmails 계정 인증이 필요합니다.",
+   "settings.mcp.builtinServersDescriptions.memory": "로컬 지식 그래프 기반의 영구 메모리 구현입니다. 모델이 여러 대화에서 사용자 관련 정보를 기억할 수 있습니다. MEMORY_FILE_PATH 환경 변수를 설정해야 합니다.",
+   "settings.mcp.builtinServersDescriptions.no": "설명 없음",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem 앱이 로컬에서 실행 중이어야 합니다. AI 채팅, 도구, 메모, 에이전트, 파일을 컴퓨터의 비공개 메모리에 보관합니다. 다운로드: https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/pl-pl.json b/src/renderer/i18n/locales/pl-pl.json
+index 299bb00..bab4ec9 100644
+--- a/src/renderer/i18n/locales/pl-pl.json
++++ b/src/renderer/i18n/locales/pl-pl.json
+@@ -6488,6 +6488,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Zaloguj się na globalne konto Kling AI, aby generować obrazy i filmy. Generowanie zużywa kredyty.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Zaloguj się na konto Kling AI dla Chin kontynentalnych, aby generować obrazy i filmy. Generowanie zużywa kredyty.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Automatycznie instaluj usługę MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Połącz się z MCPEmails, aby wyszukiwać, czytać, porządkować, przygotowywać i wysyłać e-maile z własnych skrzynek Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 i innych skrzynek IMAP. Wymaga autoryzacji konta MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implementacja pamięci trwałej opartej na lokalnym grafie wiedzy. Umożliwia to modelowi zapamiętywanie informacji związanych z użytkownikiem w różnych rozmowach. Wymaga skonfigurowania zmiennej środowiskowej MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Brak opisu",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Wymaga lokalnie uruchomionej aplikacji Nowledge Mem. Przechowuje czaty AI, narzędzia, notatki, agentów i pliki w prywatnej pamięci na Twoim komputerze. Pobierz ze strony https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/pt-pt.json b/src/renderer/i18n/locales/pt-pt.json
+index 781307b..2dc05bf 100644
+--- a/src/renderer/i18n/locales/pt-pt.json
++++ b/src/renderer/i18n/locales/pt-pt.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Inicie sessão com uma conta global do Kling AI para gerar imagens e vídeos. A geração consome créditos.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Inicie sessão com uma conta da China continental do Kling AI para gerar imagens e vídeos. A geração consome créditos.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Instalação automática do serviço MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Conecte-se ao MCPEmails para pesquisar, ler, organizar, redigir e enviar e-mails a partir das suas próprias caixas de correio do Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 e outras caixas IMAP. Requer autorização da conta do MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implementação base de memória persistente baseada em grafos de conhecimento locais. Isso permite que o modelo lembre informações relevantes do utilizador entre diferentes conversas. É necessário configurar a variável de ambiente MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "sem descrição",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requer a aplicação Nowledge Mem em execução localmente. Mantém conversas de IA, ferramentas, notas, agentes e ficheiros numa memória privada no seu computador. Transfira de https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/ro-ro.json b/src/renderer/i18n/locales/ro-ro.json
+index 2f3c75e..b1f0639 100644
+--- a/src/renderer/i18n/locales/ro-ro.json
++++ b/src/renderer/i18n/locales/ro-ro.json
+@@ -6391,6 +6391,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Autentifică-te cu un cont Kling AI global pentru a genera imagini și videoclipuri. Generarea consumă credite.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Autentifică-te cu un cont Kling AI pentru China continentală pentru a genera imagini și videoclipuri. Generarea consumă credite.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Instalează automat serviciul MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Conectează-te la MCPEmails pentru a căuta, citi, organiza, redacta și trimite e-mailuri din propriile căsuțe Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 și din alte căsuțe IMAP. Necesită autorizarea contului MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Implementare de memorie persistentă bazată pe un graf de cunoștințe local. Aceasta permite modelului să rețină informații legate de utilizator între conversații diferite. Necesită configurarea variabilei de mediu MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Fără descriere",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Necesită aplicația Nowledge Mem rulând local. Păstrează chat-urile AI, instrumentele, notițele, agenții și fișierele în memoria privată de pe computerul tău. Descarcă de la https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/ru-ru.json b/src/renderer/i18n/locales/ru-ru.json
+index ddca40d..bb78287 100644
+--- a/src/renderer/i18n/locales/ru-ru.json
++++ b/src/renderer/i18n/locales/ru-ru.json
+@@ -6488,6 +6488,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Войдите в международный аккаунт Kling AI, чтобы создавать изображения и видео. На генерацию расходуются кредиты.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Войдите в аккаунт для материкового Китая в сервисе Kling AI, чтобы создавать изображения и видео. На генерацию расходуются кредиты.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Автоматическая установка службы MCP (бета-версия)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Подключитесь к MCPEmails, чтобы искать, читать, упорядочивать, составлять и отправлять письма из собственных ящиков Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 и других ящиков IMAP. Требуется авторизация в аккаунте MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "реализация постоянной памяти на основе локального графа знаний. Это позволяет модели запоминать информацию о пользователе между различными диалогами. Требуется настроить переменную среды MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "без описания",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Требуется запущенное локально приложение Nowledge Mem. Хранит чаты ИИ, инструменты, заметки, агентов и файлы в приватной памяти на вашем компьютере. Скачать можно на https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/th-th.json b/src/renderer/i18n/locales/th-th.json
+index cef915f..7d47513 100644
+--- a/src/renderer/i18n/locales/th-th.json
++++ b/src/renderer/i18n/locales/th-th.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "เข้าสู่ระบบด้วยบัญชี Kling AI เวอร์ชันสากลเพื่อสร้างรูปภาพและวิดีโอ การสร้างเนื้อหาจะใช้เครดิต",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "เข้าสู่ระบบด้วยบัญชี Kling AI สำหรับจีนแผ่นดินใหญ่เพื่อสร้างรูปภาพและวิดีโอ การสร้างเนื้อหาจะใช้เครดิต",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "ติดตั้ง MCP service อัตโนมัติ (เบต้า)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "เชื่อมต่อกับ MCPEmails เพื่อค้นหา อ่าน จัดระเบียบ ร่าง และส่งอีเมลจากกล่องจดหมายของคุณเองใน Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 และกล่องจดหมาย IMAP อื่น ๆ ต้องอนุญาตบัญชี MCPEmails",
+   "settings.mcp.builtinServersDescriptions.memory": "หน่วยความจำถาวรตามกราฟความรู้ในเครื่อง ช่วยให้โมเดลจดจำข้อมูลที่เกี่ยวข้องกับผู้ใช้ข้ามการสนทนาต่าง ๆ ต้องกำหนดค่าตัวแปรสภาพแวดล้อม MEMORY_FILE_PATH",
+   "settings.mcp.builtinServersDescriptions.no": "ไม่มีคำอธิบาย",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "ต้องให้ Nowledge Mem app รันในเครื่อง เก็บ AI chats, tools, notes, agents และไฟล์ในหน่วยความจำส่วนตัวบนคอมพิวเตอร์ของคุณ ดาวน์โหลดจาก https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/tr-tr.json b/src/renderer/i18n/locales/tr-tr.json
+index 47a07c7..245f21d 100644
+--- a/src/renderer/i18n/locales/tr-tr.json
++++ b/src/renderer/i18n/locales/tr-tr.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Görsel ve video oluşturmak için küresel Kling AI hesabınızla oturum açın. Her oluşturma işlemi kredi harcar.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Görsel ve video oluşturmak için Çin ana karasına ait Kling AI hesabınızla oturum açın. Her oluşturma işlemi kredi harcar.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "MCP hizmetini otomatik olarak yükle (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Kendi Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 ve diğer IMAP posta kutularınızdaki e-postaları aramak, okumak, düzenlemek, taslak hazırlamak ve e-posta göndermek için MCPEmails'e bağlanır. MCPEmails hesabı yetkilendirmesi gerekir.",
+   "settings.mcp.builtinServersDescriptions.memory": "Yerel bir bilgi grafiğine dayalı kalıcı bellek uygulaması. Bu, modelin kullanıcıyla ilgili bilgileri farklı konuşmalar arasında hatırlamasını sağlar. MEMORY_FILE_PATH ortam değişkeninin yapılandırılması gerekir.",
+   "settings.mcp.builtinServersDescriptions.no": "Açıklama yok",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem uygulamasının yerel olarak çalışması gerekir. Yapay zekâ sohbetlerini, araçları, notları, ajanları ve dosyaları bilgisayardaki özel bellekte tutar. https://mem.nowledge.co/ adresinden indirin",
+diff --git a/src/renderer/i18n/locales/vi-vn.json b/src/renderer/i18n/locales/vi-vn.json
+index eed4473..c5446a1 100644
+--- a/src/renderer/i18n/locales/vi-vn.json
++++ b/src/renderer/i18n/locales/vi-vn.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "Đăng nhập bằng tài khoản Kling AI toàn cầu để tạo hình ảnh và video. Việc tạo nội dung sẽ tiêu tốn tín dụng.",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "Đăng nhập bằng tài khoản Kling AI dành cho Trung Quốc đại lục để tạo hình ảnh và video. Việc tạo nội dung sẽ tiêu tốn tín dụng.",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "Tự động cài đặt dịch vụ MCP (beta)",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "Kết nối với MCPEmails để tìm kiếm, đọc, sắp xếp, soạn nháp và gửi email từ chính các hộp thư của bạn trên Outlook, Gmail, iCloud, Yahoo, QQ Mail, 163 và các hộp thư IMAP khác. Yêu cầu ủy quyền tài khoản MCPEmails.",
+   "settings.mcp.builtinServersDescriptions.memory": "Triển khai bộ nhớ liên tục dựa trên đồ thị tri thức cục bộ. Điều này cho phép mô hình ghi nhớ thông tin liên quan đến người dùng trên các cuộc trò chuyện khác nhau. Yêu cầu cấu hình biến môi trường MEMORY_FILE_PATH.",
+   "settings.mcp.builtinServersDescriptions.no": "Không có mô tả",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "Yêu cầu ứng dụng Nowledge Mem chạy cục bộ. Lưu giữ cuộc trò chuyện AI, công cụ, ghi chú, Agent và tệp trong bộ nhớ riêng tư trên máy tính. Tải xuống tại https://mem.nowledge.co/",
+diff --git a/src/renderer/i18n/locales/zh-cn.json b/src/renderer/i18n/locales/zh-cn.json
+index 8f768b9..ffe4833 100644
+--- a/src/renderer/i18n/locales/zh-cn.json
++++ b/src/renderer/i18n/locales/zh-cn.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "登录可灵 AI 国际版账号，生成图片和视频。生成内容会消耗灵感值。",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "登录可灵 AI 国内版账号，生成图片和视频。生成内容会消耗灵感值。",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "自动安装 MCP 服务（测试版）",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "连接 MCPEmails，在你自己的 Outlook、Gmail、iCloud、Yahoo、QQ 邮箱、163 邮箱及其他 IMAP 邮箱中搜索、阅读、整理、起草和发送邮件。需要 MCPEmails 账号授权。",
+   "settings.mcp.builtinServersDescriptions.memory": "基于本地知识图谱的持久性记忆基础实现。这使得模型能够在不同对话间记住用户的相关信息。需要配置 MEMORY_FILE_PATH 环境变量。",
+   "settings.mcp.builtinServersDescriptions.no": "无描述",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "需要本地运行 Nowledge Mem 应用。将 AI 对话、工具、笔记、智能体和文件保存在本地计算机的私有记忆中。请从 https://mem.nowledge.co/ 下载",
+diff --git a/src/renderer/i18n/locales/zh-tw.json b/src/renderer/i18n/locales/zh-tw.json
+index baa25bd..e341303 100644
+--- a/src/renderer/i18n/locales/zh-tw.json
++++ b/src/renderer/i18n/locales/zh-tw.json
+@@ -6386,6 +6386,7 @@
+   "settings.mcp.builtinServersDescriptions.kling": "登入可靈 AI 國際版帳號，生成圖片和影片。生成內容會消耗點數。",
+   "settings.mcp.builtinServersDescriptions.kling_cn": "登入可靈 AI 中國大陸版帳號，生成圖片和影片。生成內容會消耗點數。",
+   "settings.mcp.builtinServersDescriptions.mcp_auto_install": "自動安裝 MCP 服務（測試版）",
++  "settings.mcp.builtinServersDescriptions.mcpemails": "連接 MCPEmails，在你自己的 Outlook、Gmail、iCloud、Yahoo、QQ 郵箱、163 郵箱及其他 IMAP 信箱中搜尋、閱讀、整理、草擬和傳送郵件。需要 MCPEmails 帳號授權。",
+   "settings.mcp.builtinServersDescriptions.memory": "以本機知識圖譜實作持久記憶，讓模型能在不同對話間記住使用者的相關資訊。需要設定 MEMORY_FILE_PATH 環境變數。",
+   "settings.mcp.builtinServersDescriptions.no": "無描述",
+   "settings.mcp.builtinServersDescriptions.nowledge_mem": "需要在本機執行 Nowledge Mem 應用程式。它會將 AI 對話、工具、筆記、智能體與檔案儲存為電腦上的私人記憶。請從 https://mem.nowledge.co/ 下載。",
+diff --git a/src/renderer/utils/__tests__/mcpTransfer.test.ts b/src/renderer/utils/__tests__/mcpTransfer.test.ts
+index b3add1c..b9410c3 100644
+--- a/src/renderer/utils/__tests__/mcpTransfer.test.ts
++++ b/src/renderer/utils/__tests__/mcpTransfer.test.ts
+@@ -93,7 +93,7 @@ describe('MCP export transfer', () => {
+     })
+   })
+ 
+-  it.each(['@cherry/empiriolabs', '@cherry/kling', '@cherry/kling-cn'])(
++  it.each(['@cherry/empiriolabs', '@cherry/mcpemails', '@cherry/kling', '@cherry/kling-cn'])(
+     'preserves manual HTTP servers named %s',
+     (name) => {
+       const manual = server(name, {
+@@ -106,7 +106,7 @@ describe('MCP export transfer', () => {
+     }
+   )
+ 
+-  it.each(['@cherry/empiriolabs', '@cherry/kling', '@cherry/kling-cn'])(
++  it.each(['@cherry/empiriolabs', '@cherry/mcpemails', '@cherry/kling', '@cherry/kling-cn'])(
+     'rejects %s as an in-memory implementation',
+     (name) => {
+       const result = safeValidateMcpConfig({ mcpServers: { [name]: { name, type: 'inMemory' } } })
+diff --git a/src/shared/data/presets/__tests__/mcpServers.test.ts b/src/shared/data/presets/__tests__/mcpServers.test.ts
+index cbedee1..92efc9e 100644
+--- a/src/shared/data/presets/__tests__/mcpServers.test.ts
++++ b/src/shared/data/presets/__tests__/mcpServers.test.ts
+@@ -158,6 +158,56 @@ describe('PRESET_MCP_SERVERS', () => {
+     }
+   })
+ 
++  it('keeps @cherry/mcpemails opt-in, leaves sign-in to OAuth and prompts for write tools', () => {
++    const server = preset(BuiltinMcpServerNames.mcpemails)!
++    expect(server).toMatchObject({
++      type: 'streamableHttp',
++      baseUrl: 'https://mcpemails.com/api/mcp',
++      isActive: false
++    })
++    // A preset Authorization header would override OAuth sign-in on this hosted endpoint.
++    expect(Object.keys(server.headers ?? {}).map((name) => name.toLowerCase())).not.toContain('authorization')
++    const installed = { ...server, id: 'mcpemails', isActive: true }
++    for (const tool of [
++      'email_compose',
++      'email_delete',
++      'email_organize',
++      'email_search_and_move',
++      'email_save_to_cloud',
++      'draft',
++      'draft_editor_save',
++      'draft_editor_hide',
++      'schedule',
++      'folder',
++      'signature_set',
++      'automation',
++      'card_automation',
++      'reminder',
++      'subscriptions_cleanup',
++      'inbox_review_start',
++      'inbox_review_finish',
++      'inbox_review_discard',
++      'inbox_shortcut_save',
++      'inbox_shortcut_remove',
++      'inbox_shortcut_use',
++      'calendar_create',
++      'calendar_update',
++      'calendar_reschedule',
++      'calendar_cancel',
++      'calendar_rsvp',
++      'calendar_confirm',
++      'contact_create',
++      'contact_update',
++      'contact_delete',
++      'contact_confirm'
++    ]) {
++      expect(resolveMcpSourceToolAccess(installed, { name: tool })).toEqual({ enabled: true, approval: 'prompt' })
++    }
++    for (const tool of ['inbox_list', 'email_read', 'folder_list', 'draft_list', 'draft_read', 'schedule_list']) {
++      expect(resolveMcpSourceToolAccess(installed, { name: tool })).toEqual({ enabled: true, approval: 'auto' })
++    }
++  })
++
+   it('gives every non in-memory preset what it needs to connect', () => {
+     // The seeder copies these fields onto installed rows, so a preset missing them
+     // would migrate a working server into an unconnectable one.
+diff --git a/src/shared/data/presets/mcpServers.ts b/src/shared/data/presets/mcpServers.ts
+index bc2f05c..cae3dd2 100644
+--- a/src/shared/data/presets/mcpServers.ts
++++ b/src/shared/data/presets/mcpServers.ts
+@@ -111,6 +111,42 @@ const klingManualApprovalTools = [
+   'voice_delete'
+ ] as const
+ 
++// Require confirmation before sending mail or changing anything in the mailbox, calendar or contacts.
++// Keep the tools MCPEmails marks read-only (such as inbox_list and email_read) auto-approved.
++const mcpemailsManualApprovalTools = [
++  'email_compose',
++  'email_delete',
++  'email_organize',
++  'email_search_and_move',
++  'email_save_to_cloud',
++  'draft',
++  'draft_editor_save',
++  'draft_editor_hide',
++  'schedule',
++  'folder',
++  'signature_set',
++  'automation',
++  'card_automation',
++  'reminder',
++  'subscriptions_cleanup',
++  'inbox_review_start',
++  'inbox_review_finish',
++  'inbox_review_discard',
++  'inbox_shortcut_save',
++  'inbox_shortcut_remove',
++  'inbox_shortcut_use',
++  'calendar_create',
++  'calendar_update',
++  'calendar_reschedule',
++  'calendar_cancel',
++  'calendar_rsvp',
++  'calendar_confirm',
++  'contact_create',
++  'contact_update',
++  'contact_delete',
++  'contact_confirm'
++] as const
++
+ export const PRESET_MCP_SERVERS = freezePresets([
+   {
+     name: BuiltinMcpServerNames.flomo,
+@@ -150,6 +186,18 @@ export const PRESET_MCP_SERVERS = freezePresets([
+     installSource: 'builtin',
+     isTrusted: true
+   },
++  {
++    name: BuiltinMcpServerNames.mcpemails,
++    reference: 'https://mcpemails.com/docs',
++    type: 'streamableHttp',
++    baseUrl: 'https://mcpemails.com/api/mcp',
++    headers: { APP: 'Cherry Studio' },
++    toolSettings: requireApproval(mcpemailsManualApprovalTools),
++    isActive: false,
++    provider: 'MCPEmails',
++    installSource: 'builtin',
++    isTrusted: true
++  },
+   {
+     name: BuiltinMcpServerNames.mcpAutoInstall,
+     reference: 'https://cherryai.com/docs/en/advanced-basic/extensions/mcp/',
+diff --git a/src/shared/utils/mcp.ts b/src/shared/utils/mcp.ts
+index bce42a9..ac407ea 100644
+--- a/src/shared/utils/mcp.ts
++++ b/src/shared/utils/mcp.ts
+@@ -14,6 +14,7 @@ export const BuiltinMcpServerNames = {
+   flomo: '@cherry/flomo',
+   qveris: '@cherry/qveris',
+   empiriolabs: '@cherry/empiriolabs',
++  mcpemails: '@cherry/mcpemails',
+   kling: '@cherry/kling',
+   klingCn: '@cherry/kling-cn',
+   mcpAutoInstall: '@cherry/mcp-auto-install',
+@@ -43,6 +44,7 @@ export const isInMemoryBuiltinMcpServerName = (name: string): name is BuiltinMcp
+   return (
+     isBuiltinMcpServerName(name) &&
+     name !== BuiltinMcpServerNames.empiriolabs &&
++    name !== BuiltinMcpServerNames.mcpemails &&
+     name !== BuiltinMcpServerNames.kling &&
+     name !== BuiltinMcpServerNames.klingCn
+   )
