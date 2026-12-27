@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { chromium, type ElectronApplication, type Page } from '@playwright/test'
 
-import { openMarketplace } from '../regression/helpers/navigation'
+import { dismissOnboarding } from '../regression/helpers/navigation'
 import { expect, test } from './fixtures/electron.fixture'
 
 const side = process.env.CHECK_SIDE === 'before' ? 'before' : 'after'
@@ -66,7 +66,14 @@ async function prepare(app: ElectronApplication, page: Page) {
 }
 
 async function openBuiltinList(page: Page) {
-  const marketplace = await openMarketplace(page)
+  await dismissOnboarding(page)
+  await page
+    .locator('#app-sidebar')
+    .getByRole('button', { name: 'Extensions', exact: true })
+    .and(page.locator('button'))
+    .first()
+    .click()
+  const marketplace = page.getByTestId('marketplace-page').filter({ visible: true })
   await marketplace.getByTestId('marketplace-type-mcp').click()
   await expect(marketplace.getByText('@cherry/filesystem', { exact: true })).toBeVisible()
   const cards = marketplace.getByTestId('marketplace-card')
