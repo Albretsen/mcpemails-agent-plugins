@@ -1,4 +1,4 @@
-From 5aaa6127d0be21c21bdb209ccb5421fa94764898 Mon Sep 17 00:00:00 2001
+From bd9ed4c2dfa14ce27f51f776c6550331380f796f Mon Sep 17 00:00:00 2001
 From: Asgeir Albretsen <27891362+Albretsen@users.noreply.github.com>
 Date: Sun, 27 Dec 2026 11:10:59 +0100
 Subject: [PATCH] feat(mcp): add MCPEmails hosted integration
@@ -27,13 +27,13 @@ Signed-off-by: Asgeir Albretsen <27891362+Albretsen@users.noreply.github.com>
  src/renderer/i18n/locales/zh-cn.json          |  1 +
  src/renderer/i18n/locales/zh-tw.json          |  1 +
  .../utils/__tests__/mcpTransfer.test.ts       |  4 +-
- .../data/presets/__tests__/mcpServers.test.ts | 50 +++++++++++++++++++
- src/shared/data/presets/mcpServers.ts         | 48 ++++++++++++++++++
+ .../data/presets/__tests__/mcpServers.test.ts | 51 +++++++++++++++++++
+ src/shared/data/presets/mcpServers.ts         | 49 ++++++++++++++++++
  src/shared/utils/mcp.ts                       |  2 +
- 23 files changed, 121 insertions(+), 2 deletions(-)
+ 23 files changed, 123 insertions(+), 2 deletions(-)
 
 diff --git a/src/renderer/i18n/label.ts b/src/renderer/i18n/label.ts
-index 59d7002..60d2d5a 100644
+index 59d7002a..60d2d5ac 100644
 --- a/src/renderer/i18n/label.ts
 +++ b/src/renderer/i18n/label.ts
 @@ -363,6 +363,7 @@ const builtInMcpDescriptionKeyMap: Record<BuiltinMcpServerName, string> = {
@@ -45,7 +45,7 @@ index 59d7002..60d2d5a 100644
    [BuiltinMcpServerNames.klingCn]: 'settings.mcp.builtinServersDescriptions.kling_cn',
    [BuiltinMcpServerNames.hypepaper]: 'settings.mcp.builtinServersDescriptions.hypepaper',
 diff --git a/src/renderer/i18n/locales/cs-cz.json b/src/renderer/i18n/locales/cs-cz.json
-index 089851f..67561ca 100644
+index 089851fb..67561cab 100644
 --- a/src/renderer/i18n/locales/cs-cz.json
 +++ b/src/renderer/i18n/locales/cs-cz.json
 @@ -6393,6 +6393,7 @@
@@ -57,7 +57,7 @@ index 089851f..67561ca 100644
    "settings.mcp.builtinServersDescriptions.no": "Bez popisu",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Vyžaduje spuštěnou lokální aplikaci Nowledge Mem. Uchovává konverzace s AI, nástroje, poznámky, agenty a soubory v soukromé paměti na vašem počítači. Stáhněte z https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/de-de.json b/src/renderer/i18n/locales/de-de.json
-index abf656c..9c9c688 100644
+index abf656ca..9c9c6885 100644
 --- a/src/renderer/i18n/locales/de-de.json
 +++ b/src/renderer/i18n/locales/de-de.json
 @@ -6388,6 +6388,7 @@
@@ -69,7 +69,7 @@ index abf656c..9c9c688 100644
    "settings.mcp.builtinServersDescriptions.no": "Keine Beschreibung",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Erfordert lokal laufende Nowledge Mem App. Speichert KI-Chats, Tools, Notizen, Agenten und Dateien in einem privaten Speicher auf Ihrem Computer. Download unter https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/el-gr.json b/src/renderer/i18n/locales/el-gr.json
-index d77c47e..2605e9e 100644
+index d77c47e6..2605e9ec 100644
 --- a/src/renderer/i18n/locales/el-gr.json
 +++ b/src/renderer/i18n/locales/el-gr.json
 @@ -6388,6 +6388,7 @@
@@ -81,7 +81,7 @@ index d77c47e..2605e9e 100644
    "settings.mcp.builtinServersDescriptions.no": "Χωρίς περιγραφή",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Απαιτεί την εφαρμογή Nowledge Mem να εκτελείται τοπικά. Διατηρεί συνομιλίες με AI, εργαλεία, σημειώσεις, πράκτορες και αρχεία σε ιδιωτική μνήμη στον υπολογιστή σας. Κάντε λήψη από https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/en-us.json b/src/renderer/i18n/locales/en-us.json
-index 6bcfcb5..c82b7d1 100644
+index 6bcfcb54..c82b7d1d 100644
 --- a/src/renderer/i18n/locales/en-us.json
 +++ b/src/renderer/i18n/locales/en-us.json
 @@ -6388,6 +6388,7 @@
@@ -93,7 +93,7 @@ index 6bcfcb5..c82b7d1 100644
    "settings.mcp.builtinServersDescriptions.no": "No description",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requires Nowledge Mem app running locally. Keeps AI chats, tools, notes, agents, and files in private memory on your computer. Download from https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/es-es.json b/src/renderer/i18n/locales/es-es.json
-index 9943ffc..437bca9 100644
+index 9943ffca..437bca94 100644
 --- a/src/renderer/i18n/locales/es-es.json
 +++ b/src/renderer/i18n/locales/es-es.json
 @@ -6388,6 +6388,7 @@
@@ -105,7 +105,7 @@ index 9943ffc..437bca9 100644
    "settings.mcp.builtinServersDescriptions.no": "sin descripción",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requiere que la aplicación Nowledge Mem se ejecute localmente. Mantiene chats de IA, herramientas, notas, agentes y archivos en una memoria privada en tu ordenador. Descárgala desde https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/fr-fr.json b/src/renderer/i18n/locales/fr-fr.json
-index 1294f7b..74db102 100644
+index 1294f7b7..74db1025 100644
 --- a/src/renderer/i18n/locales/fr-fr.json
 +++ b/src/renderer/i18n/locales/fr-fr.json
 @@ -6388,6 +6388,7 @@
@@ -117,7 +117,7 @@ index 1294f7b..74db102 100644
    "settings.mcp.builtinServersDescriptions.no": "sans description",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nécessite l’application Nowledge Mem exécutée localement. Conserve les discussions IA, outils, notes, agents et fichiers dans une mémoire privée sur votre ordinateur. Téléchargez depuis https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/it-it.json b/src/renderer/i18n/locales/it-it.json
-index 4b1e944..2dd695a 100644
+index 4b1e9448..2dd695a8 100644
 --- a/src/renderer/i18n/locales/it-it.json
 +++ b/src/renderer/i18n/locales/it-it.json
 @@ -6388,6 +6388,7 @@
@@ -129,7 +129,7 @@ index 4b1e944..2dd695a 100644
    "settings.mcp.builtinServersDescriptions.no": "Nessuna descrizione",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Richiede l'app Nowledge Mem in esecuzione locale. Conserva chat IA, strumenti, note, agenti e file in una memoria privata sul tuo computer. Scarica da https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/ja-jp.json b/src/renderer/i18n/locales/ja-jp.json
-index b662e99..c85ee6f 100644
+index b662e99f..c85ee6ff 100644
 --- a/src/renderer/i18n/locales/ja-jp.json
 +++ b/src/renderer/i18n/locales/ja-jp.json
 @@ -6388,6 +6388,7 @@
@@ -141,7 +141,7 @@ index b662e99..c85ee6f 100644
    "settings.mcp.builtinServersDescriptions.no": "説明なし",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem アプリをローカルで実行する必要があります。AI チャット、ツール、ノート、エージェント、ファイルをコンピューター上のプライベートメモリに保存します。https://mem.nowledge.co/ からダウンロードしてください",
 diff --git a/src/renderer/i18n/locales/ko-kr.json b/src/renderer/i18n/locales/ko-kr.json
-index 07cf470..f2b25bc 100644
+index 07cf470b..f2b25bc4 100644
 --- a/src/renderer/i18n/locales/ko-kr.json
 +++ b/src/renderer/i18n/locales/ko-kr.json
 @@ -6388,6 +6388,7 @@
@@ -153,7 +153,7 @@ index 07cf470..f2b25bc 100644
    "settings.mcp.builtinServersDescriptions.no": "설명 없음",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem 앱이 로컬에서 실행 중이어야 합니다. AI 채팅, 도구, 메모, 에이전트, 파일을 컴퓨터의 비공개 메모리에 보관합니다. 다운로드: https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/pl-pl.json b/src/renderer/i18n/locales/pl-pl.json
-index a0a6e21..9a8005c 100644
+index a0a6e213..9a8005c1 100644
 --- a/src/renderer/i18n/locales/pl-pl.json
 +++ b/src/renderer/i18n/locales/pl-pl.json
 @@ -6490,6 +6490,7 @@
@@ -165,7 +165,7 @@ index a0a6e21..9a8005c 100644
    "settings.mcp.builtinServersDescriptions.no": "Brak opisu",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Wymaga lokalnie uruchomionej aplikacji Nowledge Mem. Przechowuje czaty AI, narzędzia, notatki, agentów i pliki w prywatnej pamięci na Twoim komputerze. Pobierz ze strony https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/pt-pt.json b/src/renderer/i18n/locales/pt-pt.json
-index 55d38cb..60f399a 100644
+index 55d38cbd..60f399a9 100644
 --- a/src/renderer/i18n/locales/pt-pt.json
 +++ b/src/renderer/i18n/locales/pt-pt.json
 @@ -6388,6 +6388,7 @@
@@ -177,7 +177,7 @@ index 55d38cb..60f399a 100644
    "settings.mcp.builtinServersDescriptions.no": "sem descrição",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Requer a aplicação Nowledge Mem em execução localmente. Mantém conversas de IA, ferramentas, notas, agentes e ficheiros numa memória privada no seu computador. Transfira de https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/ro-ro.json b/src/renderer/i18n/locales/ro-ro.json
-index 4eaa751..0708f85 100644
+index 4eaa751e..0708f853 100644
 --- a/src/renderer/i18n/locales/ro-ro.json
 +++ b/src/renderer/i18n/locales/ro-ro.json
 @@ -6393,6 +6393,7 @@
@@ -189,7 +189,7 @@ index 4eaa751..0708f85 100644
    "settings.mcp.builtinServersDescriptions.no": "Fără descriere",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Necesită aplicația Nowledge Mem rulând local. Păstrează chat-urile AI, instrumentele, notițele, agenții și fișierele în memoria privată de pe computerul tău. Descarcă de la https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/ru-ru.json b/src/renderer/i18n/locales/ru-ru.json
-index 24a0a1d..bf281f6 100644
+index 24a0a1d4..bf281f6f 100644
 --- a/src/renderer/i18n/locales/ru-ru.json
 +++ b/src/renderer/i18n/locales/ru-ru.json
 @@ -6490,6 +6490,7 @@
@@ -201,7 +201,7 @@ index 24a0a1d..bf281f6 100644
    "settings.mcp.builtinServersDescriptions.no": "без описания",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Требуется запущенное локально приложение Nowledge Mem. Хранит чаты ИИ, инструменты, заметки, агентов и файлы в приватной памяти на вашем компьютере. Скачать можно на https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/th-th.json b/src/renderer/i18n/locales/th-th.json
-index d1ac043..e2cf294 100644
+index d1ac0438..e2cf2941 100644
 --- a/src/renderer/i18n/locales/th-th.json
 +++ b/src/renderer/i18n/locales/th-th.json
 @@ -6388,6 +6388,7 @@
@@ -213,7 +213,7 @@ index d1ac043..e2cf294 100644
    "settings.mcp.builtinServersDescriptions.no": "ไม่มีคำอธิบาย",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "ต้องให้ Nowledge Mem app รันในเครื่อง เก็บ AI chats, tools, notes, agents และไฟล์ในหน่วยความจำส่วนตัวบนคอมพิวเตอร์ของคุณ ดาวน์โหลดจาก https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/tr-tr.json b/src/renderer/i18n/locales/tr-tr.json
-index 73d4d4f..12de610 100644
+index 73d4d4fc..12de610c 100644
 --- a/src/renderer/i18n/locales/tr-tr.json
 +++ b/src/renderer/i18n/locales/tr-tr.json
 @@ -6388,6 +6388,7 @@
@@ -225,7 +225,7 @@ index 73d4d4f..12de610 100644
    "settings.mcp.builtinServersDescriptions.no": "Açıklama yok",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Nowledge Mem uygulamasının yerel olarak çalışması gerekir. Yapay zekâ sohbetlerini, araçları, notları, ajanları ve dosyaları bilgisayardaki özel bellekte tutar. https://mem.nowledge.co/ adresinden indirin",
 diff --git a/src/renderer/i18n/locales/vi-vn.json b/src/renderer/i18n/locales/vi-vn.json
-index 25b016a..0c9969e 100644
+index 25b016a7..0c9969e9 100644
 --- a/src/renderer/i18n/locales/vi-vn.json
 +++ b/src/renderer/i18n/locales/vi-vn.json
 @@ -6388,6 +6388,7 @@
@@ -237,7 +237,7 @@ index 25b016a..0c9969e 100644
    "settings.mcp.builtinServersDescriptions.no": "Không có mô tả",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "Yêu cầu ứng dụng Nowledge Mem chạy cục bộ. Lưu giữ cuộc trò chuyện AI, công cụ, ghi chú, Agent và tệp trong bộ nhớ riêng tư trên máy tính. Tải xuống tại https://mem.nowledge.co/",
 diff --git a/src/renderer/i18n/locales/zh-cn.json b/src/renderer/i18n/locales/zh-cn.json
-index 30de5fb..7e9f60a 100644
+index 30de5fb5..7e9f60a7 100644
 --- a/src/renderer/i18n/locales/zh-cn.json
 +++ b/src/renderer/i18n/locales/zh-cn.json
 @@ -6388,6 +6388,7 @@
@@ -249,7 +249,7 @@ index 30de5fb..7e9f60a 100644
    "settings.mcp.builtinServersDescriptions.no": "无描述",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "需要本地运行 Nowledge Mem 应用。将 AI 对话、工具、笔记、智能体和文件保存在本地计算机的私有记忆中。请从 https://mem.nowledge.co/ 下载",
 diff --git a/src/renderer/i18n/locales/zh-tw.json b/src/renderer/i18n/locales/zh-tw.json
-index 240f1a0..dac73c6 100644
+index 240f1a0b..dac73c66 100644
 --- a/src/renderer/i18n/locales/zh-tw.json
 +++ b/src/renderer/i18n/locales/zh-tw.json
 @@ -6388,6 +6388,7 @@
@@ -261,7 +261,7 @@ index 240f1a0..dac73c6 100644
    "settings.mcp.builtinServersDescriptions.no": "無描述",
    "settings.mcp.builtinServersDescriptions.nowledge_mem": "需要在本機執行 Nowledge Mem 應用程式。它會將 AI 對話、工具、筆記、智能體與檔案儲存為電腦上的私人記憶。請從 https://mem.nowledge.co/ 下載。",
 diff --git a/src/renderer/utils/__tests__/mcpTransfer.test.ts b/src/renderer/utils/__tests__/mcpTransfer.test.ts
-index 8ca66dd..035361b 100644
+index 8ca66ddc..035361bf 100644
 --- a/src/renderer/utils/__tests__/mcpTransfer.test.ts
 +++ b/src/renderer/utils/__tests__/mcpTransfer.test.ts
 @@ -93,7 +93,7 @@ describe('MCP export transfer', () => {
@@ -283,10 +283,10 @@ index 8ca66dd..035361b 100644
      (name) => {
        const result = safeValidateMcpConfig({ mcpServers: { [name]: { name, type: 'inMemory' } } })
 diff --git a/src/shared/data/presets/__tests__/mcpServers.test.ts b/src/shared/data/presets/__tests__/mcpServers.test.ts
-index 198360e..5a8ed89 100644
+index 198360ed..d763987e 100644
 --- a/src/shared/data/presets/__tests__/mcpServers.test.ts
 +++ b/src/shared/data/presets/__tests__/mcpServers.test.ts
-@@ -180,6 +180,56 @@ describe('PRESET_MCP_SERVERS', () => {
+@@ -180,6 +180,57 @@ describe('PRESET_MCP_SERVERS', () => {
      }
    })
  
@@ -316,6 +316,7 @@ index 198360e..5a8ed89 100644
 +      'card_automation',
 +      'reminder',
 +      'subscriptions_cleanup',
++      'inbox_memory_update',
 +      'inbox_review_start',
 +      'inbox_review_finish',
 +      'inbox_review_discard',
@@ -344,10 +345,10 @@ index 198360e..5a8ed89 100644
      // The seeder copies these fields onto installed rows, so a preset missing them
      // would migrate a working server into an unconnectable one.
 diff --git a/src/shared/data/presets/mcpServers.ts b/src/shared/data/presets/mcpServers.ts
-index 9d6da55..cb4f92e 100644
+index 9d6da55a..99444882 100644
 --- a/src/shared/data/presets/mcpServers.ts
 +++ b/src/shared/data/presets/mcpServers.ts
-@@ -122,6 +122,42 @@ const hypepaperManualApprovalTools = [
+@@ -122,6 +122,43 @@ const hypepaperManualApprovalTools = [
    'sota_alarm_ack'
  ] as const
  
@@ -369,6 +370,7 @@ index 9d6da55..cb4f92e 100644
 +  'card_automation',
 +  'reminder',
 +  'subscriptions_cleanup',
++  'inbox_memory_update',
 +  'inbox_review_start',
 +  'inbox_review_finish',
 +  'inbox_review_discard',
@@ -390,7 +392,7 @@ index 9d6da55..cb4f92e 100644
  export const PRESET_MCP_SERVERS = freezePresets([
    {
      name: BuiltinMcpServerNames.flomo,
-@@ -161,6 +197,18 @@ export const PRESET_MCP_SERVERS = freezePresets([
+@@ -161,6 +198,18 @@ export const PRESET_MCP_SERVERS = freezePresets([
      installSource: 'builtin',
      isTrusted: true
    },
@@ -410,7 +412,7 @@ index 9d6da55..cb4f92e 100644
      name: BuiltinMcpServerNames.mcpAutoInstall,
      reference: 'https://cherryai.com/docs/en/advanced-basic/extensions/mcp/',
 diff --git a/src/shared/utils/mcp.ts b/src/shared/utils/mcp.ts
-index eeb13e1..de91019 100644
+index eeb13e17..de910193 100644
 --- a/src/shared/utils/mcp.ts
 +++ b/src/shared/utils/mcp.ts
 @@ -14,6 +14,7 @@ export const BuiltinMcpServerNames = {
