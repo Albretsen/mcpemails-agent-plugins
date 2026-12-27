@@ -14,11 +14,34 @@ const openedLinksFile = '/tmp/cherry-opened-links.txt'
 const NAME = '@cherry/mcpemails'
 const ADDRESS = 'https://mcpemails.com/api/mcp'
 
-// The heading above the built-in list tells which language is on screen.
+// Every test runs once per language, in an app that was started in that language.
 const languages = [
-  { tag: 'en', code: 'en-US', heading: 'MCP Servers' },
-  { tag: 'zh', code: 'zh-CN', heading: 'MCP 服务器' }
+  {
+    tag: 'en',
+    code: 'en-US',
+    extensions: 'Extensions',
+    heading: 'MCP Servers',
+    add: 'Add',
+    added: 'Server added successfully',
+    configure: 'Configure',
+    disabled: 'Disabled',
+    signIn: 'Sign in',
+    cancel: 'Cancel'
+  },
+  {
+    tag: 'zh',
+    code: 'zh-CN',
+    extensions: '扩展',
+    heading: 'MCP 服务器',
+    add: '添加',
+    added: '服务器添加成功',
+    configure: '配置',
+    disabled: '已禁用',
+    signIn: '去授权',
+    cancel: '取消'
+  }
 ]
+type Language = (typeof languages)[number]
 
 mkdirSync(shots, { recursive: true })
 
@@ -41,19 +64,15 @@ async function shoot(page: Page, name: string) {
   await page.screenshot({ path: join(shots, `${side}-${name}.png`), animations: 'disabled', scale: 'css' })
 }
 
-async function setLanguage(page: Page, code: string) {
-  await page.evaluate((value) => window.api.preference.setMultiple({ 'app.language': value as 'en-US' }), code)
-}
-
-async function prepare(app: ElectronApplication, page: Page) {
-  await page.evaluate(async () => {
+async function openBuiltinList(app: ElectronApplication, page: Page, language: Language) {
+  await page.evaluate(async (code) => {
     await window.api.preference.setMultiple({
-      'app.language': 'en-US',
+      'app.language': code as never,
       'app.onboarding.provider_setup.status': 'skipped',
       'app.privacy.data_collection.enabled': false,
       'ui.theme_mode': 'light' as never
     })
-  })
+  }, language.code)
   await app.evaluate(({ BrowserWindow }) => {
     const main = BrowserWindow.getAllWindows().find((window) =>
       /\/windows\/main\/index\.html/.test(window.webContents.getURL())
@@ -63,21 +82,27 @@ async function prepare(app: ElectronApplication, page: Page) {
   })
   await page.reload()
   await expect.poll(() => page.evaluate(() => `${window.innerWidth}x${window.innerHeight}`)).toBe('1280x800')
-}
-
-async function openBuiltinList(page: Page) {
   await dismissOnboarding(page)
   await page
     .locator('#app-sidebar')
-    .getByRole('button', { name: 'Extensions', exact: true })
+    .getByRole('button', { name: language.extensions, exact: true })
     .and(page.locator('button'))
     .first()
     .click()
   const marketplace = page.getByTestId('marketplace-page').filter({ visible: true })
   await marketplace.getByTestId('marketplace-type-mcp').click()
-  await expect(marketplace.getByText('@cherry/filesystem', { exact: true })).toBeVisible()
+  await expect(marketplace.getByRole('heading', { name: language.heading, exact: true })).toBeVisible()
   const cards = marketplace.getByTestId('marketplace-card')
-  return { marketplace, cards, ours: cards.filter({ has: page.getByText(NAME, { exact: true }) }) }
+  const card = (name: string) => cards.filter({ has: page.getByText(name, { exact: true }) })
+  // Two entries load their logo from the web; give it a moment so that both sides look the same.
+  for (const name of ['@cherry/flomo', '@cherry/nowledge-mem']) {
+    await card(name)
+      .locator('img')
+      .first()
+      .waitFor({ state: 'visible', timeout: 15_000 })
+      .catch(() => console.log(`no logo loaded for ${name}`))
+  }
+  return { cards, ours: card(NAME) }
 }
 
 const ourRow = (page: Page) =>
@@ -86,15 +111,13 @@ const ourRow = (page: Page) =>
     return (response.data as { items: Record<string, unknown>[] }).items.filter((row) => row.name === name)
   }, NAME)
 
-test('the built-in list in English and Chinese', async ({ electronApp, mainWindow: page }) => {
-  test.setTimeout(240_000)
-  await prepare(electronApp, page)
-  const { marketplace, cards, ours } = await openBuiltinList(page)
-  await expect(ours).toHaveCount(side === 'after' ? 1 : 0)
+for (const language of languages) {
+  const { tag, code } = language
 
-  for (const { tag, code, heading } of languages) {
-    await setLanguage(page, code)
-    await expect(marketplace.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+  test(`${tag}: the built-in list`, async ({ electronApp, mainWindow: page }) => {
+    test.setTimeout(180_000)
+    const { cards, ours } = await openBuiltinList(electronApp, page, language)
+    await expect(ours).toHaveCount(side === 'after' ? 1 : 0)
     await shoot(page, `${tag}-1-list`)
     if (side === 'after') {
       await expect(ours).toBeInViewport({ ratio: 1 })
@@ -102,8 +125,8 @@ test('the built-in list in English and Chinese', async ({ electronApp, mainWindo
     }
     // Is the text cut, how much of it shows, and which picture does each entry have?
     const entries = await cards.evaluateAll((elements) =>
-      elements.map((card) => {
-        const text = card.querySelector('p') as HTMLElement
+      elements.map((element) => {
+        const text = element.querySelector('p') as HTMLElement
         const node = text.firstChild as Text
         const full = node.data
         const bottom = text.getBoundingClientRect().bottom + 1
@@ -117,98 +140,97 @@ test('the built-in list in English and Chinese', async ({ electronApp, mainWindo
             break
           }
         }
-        const icon = card.querySelector('span[aria-hidden="true"] svg, span[aria-hidden="true"] img')
+        const icon = element.querySelector('span[aria-hidden="true"] svg, span[aria-hidden="true"] img')
         const picture = !icon
           ? 'none'
           : icon.tagName.toLowerCase() === 'img'
-            ? 'image'
-            : (icon.getAttribute('class') ?? 'svg').split(' ').filter((part) => part.startsWith('lucide-')).join(' ') ||
-              'svg'
-        return `${(card.querySelector('.font-medium') as HTMLElement).innerText} | ${shown}/${full.length} characters shown | ${picture}`
+            ? 'logo image'
+            : (icon.getAttribute('class') ?? '')
+                .split(' ')
+                .filter((part) => part.startsWith('lucide-'))
+                .join(' ') || 'logo svg'
+        return `${(element.querySelector('.font-medium') as HTMLElement).innerText} | ${shown}/${full.length} characters shown | ${picture}`
       })
     )
     report(`entries ${tag}`, entries.join('\n'))
-  }
-})
-
-test('MCPEmails is described, added and off', async ({ electronApp, mainWindow: page }) => {
-  test.skip(side === 'before', 'their main has no such entry')
-  test.setTimeout(240_000)
-  await prepare(electronApp, page)
-  const { ours } = await openBuiltinList(page)
-
-  await ours.getByRole('button').first().click()
-  const details = page.getByRole('dialog').filter({ hasText: NAME })
-  await expect(details).toBeVisible()
-  for (const { tag, code } of [languages[1], languages[0]]) {
-    await setLanguage(page, code)
-    await expect(details.getByRole('button', { name: tag === 'zh' ? `添加: ${NAME}` : `Add: ${NAME}` })).toBeVisible()
-    await shoot(page, `${tag}-2-details`)
-  }
-
-  await details.getByRole('button', { name: `Add: ${NAME}` }).click()
-  await expect(details.getByRole('button', { name: `Configure: ${NAME}` })).toBeVisible()
-  const rows = await ourRow(page)
-  expect(rows).toHaveLength(1)
-  report('stored entry after adding', rows[0])
-  expect(rows[0].isActive).toBe(false)
-  await expect(page.getByText('Server added successfully')).toBeHidden({ timeout: 20_000 })
-
-  await details.getByRole('button', { name: `Configure: ${NAME}` }).click()
-  const view = page.locator('[data-ui~="extensions.view"]:visible')
-  await expect(view.locator('#mcp-settings-form input[name="baseUrl"]')).toHaveValue(ADDRESS)
-  await expect(view.getByRole('switch').first()).not.toBeChecked()
-  for (const { tag, code } of languages) {
-    await setLanguage(page, code)
-    await expect(view.getByText(tag === 'zh' ? '已禁用' : 'Disabled', { exact: true })).toBeVisible()
-    await shoot(page, `${tag}-3-server-off`)
-  }
-})
-
-test('switching on leads to the MCPEmails sign-in', async ({ electronApp, mainWindow: page }) => {
-  test.skip(side === 'before', 'their main has no such entry')
-  test.setTimeout(300_000)
-  await prepare(electronApp, page)
-  const { ours } = await openBuiltinList(page)
-  await ours.getByRole('button', { name: `Add: ${NAME}` }).click()
-  await ours.getByRole('button', { name: `Configure: ${NAME}` }).click()
-  const view = page.locator('[data-ui~="extensions.view"]:visible')
-  await expect(view.locator('#mcp-settings-form input[name="baseUrl"]')).toHaveValue(ADDRESS)
-  await expect(page.getByText('Server added successfully')).toBeHidden({ timeout: 20_000 })
-
-  const earlier = openedLinks().length
-  await view.getByRole('switch').first().click()
-  const popup = page.locator('[data-confirm-popup="true"]')
-  const signIn = view.getByRole('button', { name: 'Sign in', exact: true })
-  await expect(popup.or(signIn).first()).toBeVisible({ timeout: 60_000 })
-  await page.waitForTimeout(1500)
-  await shoot(page, 'en-4-switched-on')
-  report('after switching on', {
-    message: (await popup.isVisible()) ? await popup.innerText() : 'no message',
-    linksOpened: openedLinks().slice(earlier).map(redact)
   })
-  if (await popup.isVisible()) await popup.getByRole('button').last().click()
-  await expect(popup).toHaveCount(0)
 
-  await expect(signIn).toBeVisible({ timeout: 30_000 })
-  await shoot(page, 'en-5-sign-in-needed')
-  await signIn.click()
-  await expect.poll(() => openedLinks().length, { timeout: 60_000 }).toBeGreaterThan(earlier)
-  await shoot(page, 'en-6-waiting-for-browser')
+  test(`${tag}: MCPEmails is described, added and off`, async ({ electronApp, mainWindow: page }) => {
+    test.skip(side === 'before', 'their main has no such entry')
+    test.setTimeout(180_000)
+    const { ours } = await openBuiltinList(electronApp, page, language)
 
-  const link = openedLinks().at(-1) as string
-  const url = new URL(link)
-  report('link opened by Sign in', `${redact(link)}\n\n${[...url.searchParams]
-    .map(([key, value]) => `${key}: ${key === 'state' || key === 'code_challenge' ? '(left out)' : value}`)
-    .join('\n')}`)
-  expect(url.origin + url.pathname).toBe('https://mcpemails.com/authorize')
-  expect(url.searchParams.get('client_id')).toBe('https://cherryai.com/oauth/client-metadata.json')
+    await ours.getByRole('button').first().click()
+    const details = page.getByRole('dialog').filter({ hasText: NAME })
+    const add = details.getByRole('button', { name: `${language.add}: ${NAME}` })
+    await expect(add).toBeVisible()
+    await shoot(page, `${tag}-2-details`)
 
-  // The same link in a browser that is not signed in. Look only: nothing is typed or clicked.
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    const lines: string[] = []
-    for (const { tag, code } of languages) {
+    await add.click()
+    const configure = details.getByRole('button', { name: `${language.configure}: ${NAME}` })
+    await expect(configure).toBeVisible()
+    const rows = await ourRow(page)
+    expect(rows).toHaveLength(1)
+    const { toolSettings, ...entry } = rows[0] as { toolSettings: Record<string, { autoApprove: boolean }> } & Record<
+      string,
+      unknown
+    >
+    const asks = Object.entries(toolSettings).filter(([, setting]) => setting.autoApprove === false)
+    report(`stored entry ${tag}`, { ...entry, toolsThatAskFirst: asks.map(([name]) => name).sort() })
+    expect(entry.isActive).toBe(false)
+    expect(asks).toHaveLength(31)
+    await expect(page.getByText(language.added)).toBeHidden({ timeout: 20_000 })
+
+    await configure.click()
+    const view = page.locator('[data-ui~="extensions.view"]:visible')
+    await expect(view.locator('#mcp-settings-form input[name="baseUrl"]')).toHaveValue(ADDRESS)
+    await expect(view.getByRole('switch').first()).not.toBeChecked()
+    await expect(view.getByText(language.disabled, { exact: true })).toBeVisible()
+    await shoot(page, `${tag}-3-server-off`)
+  })
+
+  test(`${tag}: switching on and Sign in lead to MCPEmails`, async ({ electronApp, mainWindow: page }) => {
+    test.skip(side === 'before', 'their main has no such entry')
+    test.setTimeout(240_000)
+    const { ours } = await openBuiltinList(electronApp, page, language)
+    await ours.getByRole('button', { name: `${language.add}: ${NAME}` }).click()
+    await ours.getByRole('button', { name: `${language.configure}: ${NAME}` }).click()
+    const view = page.locator('[data-ui~="extensions.view"]:visible')
+    await expect(view.locator('#mcp-settings-form input[name="baseUrl"]')).toHaveValue(ADDRESS)
+    await expect(page.getByText(language.added)).toBeHidden({ timeout: 20_000 })
+
+    const earlier = openedLinks().length
+    await view.getByRole('switch').first().click()
+    const popup = page.locator('[data-confirm-popup="true"]')
+    const signIn = view.getByRole('button', { name: language.signIn, exact: true })
+    await expect(popup.or(signIn).first()).toBeVisible({ timeout: 60_000 })
+    await page.waitForTimeout(1500)
+    await shoot(page, `${tag}-4-switched-on`)
+    report(`after switching on ${tag}`, {
+      message: (await popup.isVisible()) ? (await popup.innerText()).split('\n') : 'no message',
+      linksOpened: openedLinks().slice(earlier).map(redact)
+    })
+    if (await popup.isVisible()) await popup.getByRole('button').last().click()
+    await expect(popup).toHaveCount(0)
+
+    await expect(signIn).toBeVisible({ timeout: 30_000 })
+    await shoot(page, `${tag}-5-sign-in-needed`)
+    await signIn.click()
+    await expect.poll(() => openedLinks().length, { timeout: 60_000 }).toBeGreaterThan(earlier)
+    await shoot(page, `${tag}-6-waiting-for-browser`)
+
+    const link = openedLinks().at(-1) as string
+    const url = new URL(link)
+    const parameters = [...url.searchParams].map(
+      ([key, value]) => `${key}: ${key === 'state' || key === 'code_challenge' ? '(left out)' : value}`
+    )
+    report(`link opened by Sign in ${tag}`, [redact(link), '', ...parameters].join('\n'))
+    expect(url.origin + url.pathname).toBe('https://mcpemails.com/authorize')
+    expect(url.searchParams.get('client_id')).toBe('https://cherryai.com/oauth/client-metadata.json')
+
+    // The same link in a browser that is not signed in. Look only: nothing is typed or clicked.
+    const browser = await chromium.launch({ channel: 'chrome' })
+    try {
       const context = await browser.newContext({
         locale: code,
         viewport: { width: 1280, height: 800 },
@@ -221,15 +243,13 @@ test('switching on leads to the MCPEmails sign-in', async ({ electronApp, mainWi
       for (let request = response?.request() ?? null; request; request = request.redirectedFrom()) {
         chain.unshift(`${(await request.response())?.status()} ${redact(request.url())}`)
       }
-      lines.push(`[${code}]`, ...chain, `title: ${await visitor.title()}`, '')
+      report(`signed-out browser ${tag}`, [...chain, `title: ${await visitor.title()}`].join('\n'))
       await visitor.screenshot({ path: join(shots, `${side}-${tag}-7-browser-signed-out.png`), animations: 'disabled' })
-      await context.close()
+    } finally {
+      await browser.close()
     }
-    report('what a signed-out browser gets', lines.join('\n'))
-  } finally {
-    await browser.close()
-  }
 
-  await view.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await expect(signIn).toBeVisible({ timeout: 30_000 })
-})
+    await view.getByRole('button', { name: language.cancel, exact: true }).click()
+    await expect(signIn).toBeVisible({ timeout: 30_000 })
+  })
+}
